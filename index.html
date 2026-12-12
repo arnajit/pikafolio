@@ -93,7 +93,7 @@ nav a:hover{color:var(--acc)}
 
 .hero h1{position:absolute;left:0;right:0;bottom:22svh;z-index:4;display:flex;justify-content:center;font-size:clamp(110px,23vw,400px);line-height:.8;letter-spacing:.02em;letter-spacing:-.01em;color:#f2e9dc;text-shadow:0 20px 60px #0d0b0a88;pointer-events:none}
 .hero h1 span{display:inline-block;will-change:transform}
-.hero h1 .o{overflow:hidden;padding:0 .005em .03em}
+.hero h1 .o{overflow:hidden;padding:.1em .02em .05em;margin:-.1em -.015em -.05em}
 .hero .tagline{position:absolute;left:0;right:0;bottom:calc(22svh - clamp(50px,4.8vw,82px));z-index:4;text-align:center;font:italic clamp(30px,4.2vw,70px)/1 var(--ser);color:var(--acc);text-shadow:0 4px 24px #0d0b0a;will-change:transform,opacity,filter;pointer-events:none}
 
 .intro{position:absolute;left:clamp(16px,4vw,72px);top:clamp(110px,16svh,150px);z-index:4;max-width:360px}
@@ -292,9 +292,10 @@ h2 .m{display:block;overflow:hidden;padding-bottom:.06em}h2 .m>span{display:bloc
 .contact h2 .ln{display:block;overflow:hidden}
 .contact h2 .ln span{display:block}
 .contact a.mail{display:inline-block;margin-top:28px;font:500 clamp(20px,3vw,34px) 'Inter Tight',sans-serif;text-decoration:none;border-bottom:2px solid;padding-bottom:4px}
-.contact footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;font-size:15px;border-top:1px solid #0d0b0a40;padding-top:18px;margin-top:60px}
-.contact footer div{display:flex;gap:22px;flex-wrap:wrap}
-.contact footer a{text-decoration:none;padding:10px 0}
+.contact footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;font-size:15px;border-top:1px solid #0d0b0a40;padding-top:18px;margin-top:60px}
+.contact footer div{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.contact footer a{text-decoration:none;padding:10px 0;line-height:1.2}
+.contact footer>span{padding:10px 0;line-height:1.2}
 .contact footer a:hover{text-decoration:underline}
 </style>
 <section class="contact" id="contact">
