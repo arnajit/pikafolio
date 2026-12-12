@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Singer portfolio</title>
-<meta name="claude:search" content="A small one-page portfolio website for the singer Pritika Shalya, with smooth scrolling and scroll-driven animations. Opens like an electronic press kit: a round faded portrait with pulsing sound rings, a giant first name, a short intro, info cards and Spotify and Instagram buttons, then a photo reel, a pinned horizontal photo reel, a word-by-word bio, an Instagram section with a phone whose feed scrolls along with the page, and a contact footer. Dark stage-lit look with warm cream type and a red accent; photos are placeholders to replace.">
+<meta name="claude:search" content="A small one-page portfolio website for the singer Pritika Shalya, with smooth scrolling and scroll-driven animations. Opens like an electronic press kit: a round faded portrait with pulsing sound rings, the giant name SOMI, a short intro, a green Available pill and a Book via Instagram button, with music notes floating across the whole page, then a photo reel, a pinned horizontal photo reel, a word-by-word bio, an Instagram section with a phone whose feed scrolls along with the page, and a contact footer. Dark stage-lit look with warm cream type and a red accent; photos are placeholders to replace.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800;900&family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <style>
@@ -47,7 +47,7 @@ html.loading,html.loading body{overflow:hidden}
   <div class="lr"><i></i><i></i><i></i></div>
   <div class="in">
     <svg class="lg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="8"/><circle cx="24" cy="24" r="1.5" fill="currentColor"/></svg>
-    <div class="ttl">PRITIKA SHALYA · EPK 2026</div>
+    <div class="ttl">do.re.mi.somi</div>
     <div class="ln"><b><i id="lbar"></i></b><span id="cnt">00</span></div>
     <div class="sub"><span id="stat">Warming up the mic…</span></div>
   </div>
@@ -58,17 +58,24 @@ html.loading,html.loading body{overflow:hidden}
 #prog{position:fixed;top:0;left:0;right:0;height:3px;background:var(--acc);transform:scaleX(0);transform-origin:left;z-index:60}
 </style>
 <div id="prog" aria-hidden="true"></div>
+<style>
+#floaters{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#floaters svg{position:absolute;bottom:-40px;fill:var(--acc);opacity:0;animation:drift var(--t) linear infinite;animation-delay:var(--d);filter:drop-shadow(0 0 6px #ff4b2b55)}
+#floaters svg.c{fill:#f2e9dc;filter:none}
+@keyframes drift{0%{transform:translate(0,0) rotate(-12deg);opacity:0}8%{opacity:var(--o)}50%{transform:translate(var(--sx),-55vh) rotate(10deg)}90%{opacity:var(--o)}100%{transform:translate(0,-115vh) rotate(-8deg);opacity:0}}
+</style>
+<div id="floaters" aria-hidden="true"></div>
 
 <style>
 nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px clamp(16px,4vw,72px);color:#f2e9dc;background:linear-gradient(#0d0b0acc,#0d0b0a00)}
-nav b{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:600;letter-spacing:.26em;white-space:nowrap}
+nav b{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;letter-spacing:.14em;white-space:nowrap}
 nav b svg{width:24px;height:24px;color:var(--acc);flex:none}
 nav div{display:flex;gap:clamp(10px,2.4vw,30px);font-size:12px;letter-spacing:.2em;font-weight:600}
 nav a{text-decoration:none;padding:10px 0;display:inline-block;color:#d9cfc2;transition:color .3s}
 nav a:hover{color:var(--acc)}
-@media(max-width:700px){nav b span{display:none}nav div{letter-spacing:.12em}}
+@media(max-width:700px){nav b{font-size:14px;letter-spacing:.06em;gap:8px}nav div{letter-spacing:.1em;gap:14px}}
 </style>
-<nav><b><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="8"/></svg><span>PRITIKA SHALYA · EPK 2026</span></b><div><a href="#work">WORK</a><a href="#about">ABOUT</a><a href="#gram">INSTAGRAM</a><a href="#contact">CONTACT</a></div></nav>
+<nav><b><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="8"/></svg><span>do.re.mi.somi</span></b><div><a href="#work">WORK</a><a href="#about">ABOUT</a><a href="#contact">CONTACT</a></div></nav>
 
 <style>
 .hero{height:100svh;min-height:620px;position:relative;overflow:hidden;isolation:isolate}
@@ -79,38 +86,27 @@ nav a:hover{color:var(--acc)}
 .rings i:nth-child(2){animation-delay:-1.5s}.rings i:nth-child(3){animation-delay:-3s}.rings i:nth-child(4){animation-delay:-4.5s}
 .rings b{position:absolute;inset:6%;border-radius:50%;border:1px solid #f2e9dc22}
 @keyframes wave{0%{transform:scale(.55);opacity:0}20%{opacity:.6}100%{transform:scale(1.35);opacity:0}}
-.notes{position:absolute;inset:0;z-index:2;pointer-events:none}
-.notes svg{position:absolute;fill:var(--acc);opacity:0;animation:rise var(--t) linear infinite;animation-delay:var(--d);filter:drop-shadow(0 0 8px #ff4b2b66)}
+.notes{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.45}
+.notes svg{position:absolute;fill:var(--acc);opacity:0;animation:rise var(--t) linear infinite;animation-delay:var(--d)}
 .notes svg.c{fill:#f2e9dc;filter:none}
 @keyframes rise{0%{transform:translate(0,30px) rotate(-10deg);opacity:0}15%{opacity:.9}50%{transform:translate(var(--sx),-60px) rotate(8deg)}85%{opacity:.6}100%{transform:translate(0,-150px) rotate(-6deg);opacity:0}}
 
-.hero h1{position:absolute;left:0;right:0;bottom:22svh;z-index:4;display:flex;justify-content:center;font-size:clamp(84px,19vw,330px);line-height:.8;letter-spacing:-.01em;color:#f2e9dc;text-shadow:0 20px 60px #0d0b0a88;pointer-events:none}
+.hero h1{position:absolute;left:0;right:0;bottom:22svh;z-index:4;display:flex;justify-content:center;font-size:clamp(110px,23vw,400px);line-height:.8;letter-spacing:.02em;letter-spacing:-.01em;color:#f2e9dc;text-shadow:0 20px 60px #0d0b0a88;pointer-events:none}
 .hero h1 span{display:inline-block;will-change:transform}
 .hero h1 .o{overflow:hidden;padding:0 .005em .03em}
-.hero .tagline{position:absolute;left:0;right:0;bottom:calc(22svh - clamp(44px,4.6vw,78px));z-index:4;text-shadow:0 4px 24px #0d0b0a;text-align:center;font:italic clamp(30px,4.2vw,70px)/1 var(--ser);color:var(--acc);pointer-events:none}
+.hero .tagline{position:absolute;left:0;right:0;bottom:calc(22svh - clamp(50px,4.8vw,82px));z-index:4;text-align:center;font:italic clamp(30px,4.2vw,70px)/1 var(--ser);color:var(--acc);text-shadow:0 4px 24px #0d0b0a;will-change:transform,opacity,filter;pointer-events:none}
 
 .intro{position:absolute;left:clamp(16px,4vw,72px);top:clamp(110px,16svh,150px);z-index:4;max-width:360px}
-.kick{font-size:12px;font-weight:600;letter-spacing:.18em;color:var(--acc);margin-bottom:12px}
-.intro h2{font:900 clamp(28px,2.7vw,40px)/.95 var(--disp);text-transform:uppercase;margin-bottom:14px}
-.intro p{margin:0;font-size:15px;line-height:1.5;color:#d9cfc2}
+.intro p{margin:0;font:italic clamp(20px,1.7vw,24px)/1.35 var(--ser);color:#d9cfc2}
 
-.livepill{position:absolute;right:clamp(16px,4vw,72px);top:88px;z-index:4;display:inline-flex;align-items:center;gap:9px;padding:9px 16px;border-radius:999px;border:1px solid #f2e9dc30;background:#0d0b0a80;backdrop-filter:blur(10px);font-size:13px;color:#d9cfc2}
+.livepill{position:absolute;right:clamp(16px,4vw,72px);top:78px;z-index:6;display:inline-flex;align-items:center;gap:9px;padding:8px 15px 8px 12px;border-radius:999px;border:1px solid #3ddc8466;background:#3ddc8414;backdrop-filter:blur(10px);font-size:13px;font-weight:500;color:#f2e9dc}
+.livepill b{color:#3ddc84;font-weight:600}
 .livepill i{width:8px;height:8px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 0 #3ddc8499;animation:ping 1.8s infinite}
 @keyframes ping{70%{box-shadow:0 0 0 9px #3ddc8400}100%{box-shadow:0 0 0 0 #3ddc8400}}
-.cards{position:absolute;right:clamp(16px,4vw,72px);top:150px;z-index:4;display:grid;grid-template-columns:repeat(2,minmax(0,150px));gap:12px}
-.cards div{padding:16px 16px 14px;border-radius:18px;border:1px solid #f2e9dc30;background:linear-gradient(160deg,#ffffff14,#ffffff03);backdrop-filter:blur(12px);transition:border-color .3s,transform .3s}
-.cards div:hover{border-color:var(--acc);transform:translateY(-3px)}
-.cards b{display:block;font:900 36px/1 var(--disp);margin-bottom:6px}
-.cards span{font-size:12.5px;color:#d9cfc2}
-.cards small{grid-column:1/-1;font-size:12px;color:var(--dim);text-align:right}
 .vert{position:absolute;right:clamp(10px,1.6vw,28px);top:50%;z-index:4;writing-mode:vertical-rl;rotate:180deg;translate:0 -50%;font-size:11.5px;letter-spacing:.32em;color:var(--dim)}
 
-.ridge{position:absolute;left:0;right:0;bottom:0;height:34svh;z-index:3;pointer-events:none;will-change:transform}
-.ridge svg{width:100%;height:100%;display:block}
 .cta{position:absolute;left:clamp(16px,4vw,72px);bottom:84px;z-index:5;display:flex;flex-wrap:wrap;gap:12px}
 .cta a{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 26px;border-radius:999px;font-weight:600;font-size:16px;text-decoration:none;transition:transform .3s,background .3s,color .3s}
-.cta .ol{border:1.5px solid #f2e9dc55;background:#0d0b0a99;backdrop-filter:blur(8px)}
-.cta .ol:hover{background:#f2e9dc;color:#140f0c}
 .cta .fl2{background:var(--acc);color:#140f0c;box-shadow:0 10px 40px #ff4b2b55}
 .cta .fl2:hover{transform:translateY(-3px)}
 .cta a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
@@ -120,16 +116,15 @@ nav a:hover{color:var(--acc)}
 @keyframes drip{to{top:100%}}
 
 @media(max-width:900px){
-  .cards,.vert{display:none}
-  .livepill{top:auto;bottom:150px;right:auto;left:clamp(16px,4vw,72px)}
-  .intro{top:96px;max-width:300px}.intro p{font-size:14px}
+  .vert{display:none}
+  .livepill{top:74px;right:clamp(16px,4vw,72px);font-size:12.5px;padding:7px 12px 7px 10px}
+  .intro{top:126px;max-width:300px}.intro p{font-size:14px}
   .portrait{width:min(130vw,100svh);top:52%}.rings{width:min(86vw,64svh);top:50%}
-  .hero h1{bottom:30svh;font-size:clamp(72px,22vw,200px)}
-  .hero .tagline{bottom:calc(30svh - 44px);font-size:30px}
+  .hero h1{bottom:36svh;font-size:clamp(96px,34vw,240px)}
+  .hero .tagline{bottom:calc(36svh - 50px);font-size:clamp(28px,8vw,40px)}
   .cta{bottom:84px}.cta a{min-height:48px;padding:0 20px;font-size:15px}
   .scr{display:none}
 }
-@media(max-width:900px) and (max-height:700px){.livepill{display:none}}
 </style>
 <header class="hero" id="top">
   <div class="portrait" id="portrait"><img src="images/hero-red-spotlight.jpg" alt="Pritika on stage under a red spotlight"></div>
@@ -137,47 +132,19 @@ nav a:hover{color:var(--acc)}
   <div class="notes" id="notes" aria-hidden="true"></div>
 
   <div class="intro" id="heroIntro">
-    <div class="kick">CHAPTER 01 · THE VOICE</div>
-    <h2>Singer, songwriter and performer.</h2>
-    <p>Songs for the hour after midnight — Hindustani roots, soul records and a voice that fills the room.</p>
+    <p>Pop, English and Bollywood songs for the hour after midnight — and a voice that fills the room.</p>
   </div>
 
-  <span class="livepill" id="livepill"><i></i>Bookings open for 2027 · replies within 48h</span>
-  <div class="cards" id="cards">
-    <div><b>120+</b><span>Live shows</span></div>
-    <div><b>14</b><span>Original songs</span></div>
-    <div><b>9</b><span>Cities toured</span></div>
-    <div><b>3</b><span>Languages</span></div>
-    <small>Sample figures</small>
-  </div>
-  <div class="vert" aria-hidden="true">SOUL · HINDUSTANI · INDIA · INDEPENDENT</div>
+  <span class="livepill" id="livepill"><i></i><b>Available</b> · replies within 48h</span>
+  <div class="vert" aria-hidden="true">POP · ENGLISH · BOLLYWOOD · INDEPENDENT</div>
 
-  <h1 id="name" aria-label="Pritika Shalya"></h1>
-  <div class="tagline" id="tagline">Shalya · Soul &amp; Hindustani</div>
+  <h1 id="name" aria-label="Somi — Pritika Shalya"></h1>
+  <div class="tagline" id="tagline">Pop · English &amp; Bollywood</div>
 
-  <div class="ridge" id="ridge" aria-hidden="true">
-    <svg viewBox="0 0 1440 300" preserveAspectRatio="none">
-      <defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0b0a" stop-opacity=".2"/><stop offset=".45" stop-color="#0d0b0a" stop-opacity=".92"/><stop offset="1" stop-color="#0d0b0a"/></linearGradient></defs>
-      <path d="M0 150 L300 115 L560 160 L760 70 L1000 120 L1220 95 L1440 140 L1440 300 L0 300Z" fill="url(#rg)"/>
-      <path d="M0 150 L300 115 L560 160 L760 70 L1000 120 L1220 95 L1440 140" fill="none" stroke="#f2e9dc" stroke-opacity=".22" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
-      <path d="M0 215 L240 190 L520 230 L820 150 L1080 205 L1440 175" fill="none" stroke="#ff4b2b" stroke-opacity=".45" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
-    </svg>
-  </div>
-
-  <div class="cta" id="cta"><a class="ol" href="https://open.spotify.com">Listen on Spotify →</a><a class="fl2" href="https://instagram.com/pritikashalya">Book via Instagram</a></div>
+  <div class="cta" id="cta"><a class="fl2" href="https://instagram.com/pritikashalya">Book via Instagram</a></div>
   <div class="scr" aria-hidden="true">SCROLL<i></i></div>
 </header>
 
-<style>
-.chap{position:fixed;left:clamp(16px,4vw,72px);bottom:16px;z-index:55;display:grid;gap:2px;font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:600}
-.chap div{display:flex;gap:4px}
-.chap button{background:none;border:0;padding:4px 6px 4px 0;min-height:32px;font:900 22px var(--disp);color:#f2e9dc44;cursor:pointer;transition:color .3s}
-.chap button.on{color:var(--acc)}
-.chap button:hover{color:#f2e9dc}
-.chap button:focus-visible{outline:2px solid var(--acc)}
-@media(max-width:900px){.chap{display:none}}
-</style>
-<div class="chap" id="chap" role="navigation" aria-label="Chapters"><span id="chapName">VOICE</span><div></div></div>
 
 <style>
 .marq{border-block:1px solid var(--line);overflow:hidden;padding:18px 0;white-space:nowrap}
@@ -351,7 +318,7 @@ h2 .m{display:block;overflow:hidden;padding-bottom:.06em}h2 .m>span{display:bloc
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
 <script>
 {
-const NAME='PRITIKA';
+const NAME='SOMI';
 const photos=[
   {t:'Live at Blue Frog',y:'2026',img:'gallery-01-live-crowd.jpg',c1:'#ff4b2b',c2:'#4a1a12'},
   {t:'Studio sessions',y:'2026',img:'gallery-02-studio-mic.jpg',c1:'#e8b98a',c2:'#3b2a1e'},
@@ -385,7 +352,7 @@ const h1=document.getElementById('name');
 h1.innerHTML=[...NAME].map(c=>`<span aria-hidden="true">${c===' '?'&nbsp;':c}</span>`).join('');
 
 const m=document.getElementById('marq');
-const chunk=['Midnight Raag','Salt & Rain','Slow Burn','Paper Moon'].map((t,i)=>`<span class="${i%2?'ol':''}">${t.replace('&','&amp;')}</span><i>♪</i>`).join('');
+const chunk='<span>Singer</span><i>✦</i><span>Songwriter</span><i>✦</i><span>Performer</span><i>✦</i>';
 m.innerHTML=chunk.repeat(6);
 
 document.getElementById('track').innerHTML=photos.map((p,i)=>`<figure class="card" style="margin:0"><div class="img"><img class="ph" src="images/${p.img}" alt="${p.t}" loading="lazy"></div><p><b>${p.t}</b><span>${p.y}</span></p></figure>`).join('');
@@ -424,7 +391,7 @@ document.querySelectorAll('.reel h2,.gram h2').forEach(h=>h.innerHTML=`<span cla
 /* loader */
 const loader=document.getElementById('loader'),cntEl=document.getElementById('cnt'),lbar=document.getElementById('lbar');
 
-const imgs=[...document.images];let got=0;
+const imgs=[...document.images].filter(im=>im.loading!=='lazy');let got=0;
 imgs.forEach(im=>{if(im.complete)got++;else{im.addEventListener('load',()=>got++,{once:true});im.addEventListener('error',()=>got++,{once:true})}});
 const t0=performance.now();let shown=0,forced=false;setTimeout(()=>forced=true,7000);
 
@@ -433,13 +400,11 @@ const t0=performance.now();let shown=0,forced=false;setTimeout(()=>forced=true,7
 /* floating music notes */
 const NOTE=['<svg viewBox="0 0 24 24"><path d="M9 3v11.3A3.5 3.5 0 1 0 11 17.5V8h6V3z"/></svg>','<svg viewBox="0 0 24 24"><path d="M8 4v10.3A3 3 0 1 0 10 17V9l9-2v5.3A3 3 0 1 0 21 15V2z"/></svg>','<svg viewBox="0 0 24 24"><path d="M12 2v13.3A3.5 3.5 0 1 0 14 18.5V6c2 0 4 1.5 4 4 1-3-1-6-6-8z"/></svg>'];
 const notesEl=document.getElementById('notes');
-const spots=[[6,40],[22,58],[30,30],[64,22],[72,52],[86,62],[12,72],[58,78],[90,30],[42,16],[78,12],[48,60]];
+const spots=[[14,52],[30,24],[70,30],[84,58],[60,74]];
 notesEl.innerHTML=spots.map((p,i)=>NOTE[i%3].replace('<svg',`<svg class="${i%4===3?'c':''}" style="left:${p[0]}%;top:${p[1]}%;width:${16+(i*7)%20}px;height:${16+(i*7)%20}px;--t:${5+(i%4)*1.3}s;--d:${-(i*0.9)}s;--sx:${i%2?14:-14}px"`)).join('');
-/* chapter counter */
-const chapters=[['#top','VOICE'],['#work','MOMENTS'],['#about','STORY'],['#gram','INSTAGRAM'],['#contact','CONTACT']];
-const chapEl=document.getElementById('chap'),chapName=document.getElementById('chapName');
-chapEl.querySelector('div').innerHTML=chapters.map((c,i)=>`<button type="button" data-i="${i}" class="${i?'':'on'}" aria-label="${c[1].toLowerCase()}">0${i+1}</button>`).join('');
-const setChap=i=>{chapEl.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i));chapName.textContent=chapters[i][1]};
+/* notes floating over the whole page */
+const fl=document.getElementById('floaters');
+fl.innerHTML=Array.from({length:16},(_,i)=>NOTE[i%3].replace('<svg',`<svg class="${i%3===2?'c':''}" style="left:${(i*61)%96+2}%;width:${14+(i*5)%16}px;height:${14+(i*5)%16}px;--t:${14+(i%5)*3}s;--d:${-(i*2.3)}s;--sx:${i%2?40:-40}px;--o:${.35+(i%3)*.15}"`)).join('');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const showAll=()=>{bio.querySelectorAll('.w').forEach(w=>w.style.opacity=1);document.querySelectorAll('[data-n]').forEach(b=>b.textContent=b.dataset.n+'+')};
 const unlock=()=>{document.documentElement.classList.remove('loading');loader.remove()};
@@ -474,7 +439,7 @@ if(!window.gsap||!window.ScrollTrigger||reduce){
 
   const letters=h1.querySelectorAll('.o>span'),masks=h1.querySelectorAll('.o');
   gsap.set(letters,{yPercent:115});
-  gsap.set('#heroIntro>*,#livepill,#cards>*,.vert,#cta>*,.scr,#tagline,#chap',{opacity:0,y:24});
+  gsap.set('#heroIntro>*,#livepill,.vert,#cta>*,.scr,#tagline',{opacity:0,y:24});
   gsap.set('#rings,#notes',{opacity:0});
   function exit(){
     gsap.timeline({onComplete:()=>{unlock();lenis&&lenis.start();ScrollTrigger.refresh()}})
@@ -487,24 +452,34 @@ if(!window.gsap||!window.ScrollTrigger||reduce){
     gsap.fromTo('#portrait',{scale:1.25,opacity:0,filter:'blur(14px)'},{scale:1,opacity:1,filter:'blur(0px)',duration:2,ease:'expo.out'});
     gsap.to('#rings',{opacity:1,duration:1.5,delay:.3});
     gsap.to(letters,{yPercent:0,stagger:.06,duration:1.3,delay:.25,ease:'expo.out'});
-    gsap.to('#tagline',{opacity:1,y:0,duration:1.2,delay:.8,ease:'power3.out'});
-    gsap.to('#heroIntro>*,#livepill,#cards>*,.vert,#cta>*,.scr,#chap',{opacity:1,y:0,stagger:.06,duration:1,delay:.6,ease:'power3.out'});
+    gsap.fromTo('#tagline',{opacity:0,y:24,filter:'blur(10px)'},{opacity:1,y:0,filter:'blur(0px)',duration:1.6,delay:.9,ease:'power3.out'});
+    /* idle: letters sway softly, portrait breathes, genre line floats */
+    gsap.delayedCall(2.2,()=>{
+      gsap.to(letters,{y:-7,duration:2.6,ease:'sine.inOut',repeat:-1,yoyo:true,stagger:{each:.35,repeat:-1,yoyo:true}});
+      gsap.to('#portrait img',{scale:1.045,duration:7,ease:'sine.inOut',repeat:-1,yoyo:true});
+      gsap.to('#tagline',{yPercent:-8,duration:3.2,ease:'sine.inOut',repeat:-1,yoyo:true});
+      gsap.to('#rings',{rotate:360,duration:90,ease:'none',repeat:-1});
+    });
+    gsap.to('#heroIntro>*,#livepill,.vert,#cta>*,.scr',{opacity:1,y:0,stagger:.06,duration:1,delay:.6,ease:'power3.out'});
     gsap.to('#notes',{opacity:1,duration:1.5,delay:1.1});
-    gsap.from('#ridge',{yPercent:40,duration:1.6,delay:.3,ease:'expo.out'});
     gsap.from('nav',{y:-30,opacity:0,duration:1,delay:.4,ease:'power3.out'});
   }
 
   /* ---- hero: name lifts away, photo pushes in ---- */
   const hero=gsap.timeline({scrollTrigger:{trigger:'.hero',start:'top top',end:'+=90%',scrub:1.2,pin:true,anticipatePin:1}});
   hero.to(masks,{yPercent:-120,opacity:0,stagger:.03,ease:'power2.in'},0)
-      .to('#tagline',{y:-60,opacity:0,ease:'power1.in'},0)
       .to('#heroIntro',{x:-80,opacity:0,ease:'power1.in'},0)
-      .to('#cards,#livepill',{x:80,opacity:0,ease:'power1.in'},0)
-      .to('#cta,.scr,.vert',{opacity:0,ease:'none'},0)
+      .fromTo('#livepill',{y:0,opacity:1},{y:-20,opacity:0,ease:'power1.in',duration:.7,immediateRender:false},0)
+      .to('#cta',{opacity:0,ease:'none'},0)
+      .fromTo('.scr,.vert',{opacity:1,y:0},{opacity:0,ease:'none',immediateRender:false},0)
+      .fromTo('#tagline',{opacity:1,y:0,filter:'blur(0px)'},{opacity:0,y:-40,filter:'blur(8px)',ease:'power1.in',duration:1.05,immediateRender:false},0)
       .to('#portrait',{scale:1.22,yPercent:-6,ease:'none'},0)
-      .to('#rings',{scale:1.7,opacity:0,ease:'none'},0)
-      .to('#ridge',{yPercent:-18,ease:'none'},0);
+      .fromTo('#rings',{scale:1,opacity:1},{scale:1.7,opacity:0,ease:'none',immediateRender:false},0)
+      ;
 
+  /* page notes lean with scroll speed */
+  const fly=gsap.quickTo('#floaters','y',{duration:.8,ease:'power3'});
+  if(lenis)lenis.on('scroll',({velocity})=>fly(gsap.utils.clamp(-120,120,-velocity*3)));
   /* parallax with the cursor */
   const px=gsap.quickTo('#portrait','x',{duration:1.4,ease:'power3'}),py=gsap.quickTo('#portrait','y',{duration:1.4,ease:'power3'});
   const rx2=gsap.quickTo('#rings','x',{duration:1.1,ease:'power3'}),ry2=gsap.quickTo('#rings','y',{duration:1.1,ease:'power3'});
@@ -513,9 +488,6 @@ if(!window.gsap||!window.ScrollTrigger||reduce){
   /* magnetic CTA buttons */
   document.querySelectorAll('.cta a').forEach(a=>{a.addEventListener('pointermove',e=>{const r=a.getBoundingClientRect();gsap.to(a,{x:(e.clientX-r.left-r.width/2)*.25,y:(e.clientY-r.top-r.height/2)*.35,duration:.4})});a.addEventListener('pointerleave',()=>gsap.to(a,{x:0,y:0,duration:.8,ease:'elastic.out(1,.4)'}))});
 
-  /* chapter counter follows the sections */
-  chapters.forEach((c,i)=>ScrollTrigger.create({trigger:c[0],start:'top 55%',end:'bottom 55%',onToggle:st=>{if(st.isActive)setChap(i)}}));
-  chapEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&lenis)lenis.scrollTo(chapters[b.dataset.i][0],{duration:1.8})});
 
   /* ---- scroll progress ---- */
   gsap.to('#prog',{scaleX:1,ease:'none',scrollTrigger:{start:0,end:'max',scrub:.3}});
