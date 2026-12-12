@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Singer portfolio</title>
+<meta name="claude:search" content="A small one-page portfolio website for the singer Pritika Shalya, with smooth scrolling and scroll-driven animations. Visitors scroll through a giant name reveal, a pinned horizontal photo reel, a word-by-word bio, a spinning record with tracks and a contact footer. Dark stage-lit look with warm cream type and a red accent; photos are placeholders to replace.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800;900&family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0b0a;--ink:#f2e9dc;--dim:#a59a8c;--acc:#ff4b2b;--line:#2a2521;--disp:'Big Shoulders Display',Impact,sans-serif;--ser:'Instrument Serif',Georgia,serif}
+:root[data-theme=light]{--bg:#f2e9dc;--ink:#140f0c;--dim:#6b6158;--line:#d8ccbb}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Inter Tight',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-family:var(--disp);font-weight:900;line-height:.9;text-transform:uppercase}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+em{font-family:var(--ser);font-style:italic;font-weight:400;text-transform:none}
+/* Photos live in images/. To use your own, keep the same file names, or change the names in the photos/tracks lists in the script at the bottom. */
+.ph{display:block;width:100%;height:100%;object-fit:cover;position:relative;overflow:hidden;background:radial-gradient(120% 90% at var(--x,30%) var(--y,20%),var(--c1,#ff4b2b) 0,var(--c2,#4a1a12) 38%,#120d0b 78%)}
+div.ph::after{content:attr(data-label);position:absolute;left:14px;bottom:12px;font:500 13px 'Inter Tight',sans-serif;color:#f2e9dc;opacity:.75}
+.grain{position:fixed;inset:-50%;pointer-events:none;z-index:90;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:g 1s steps(4) infinite}
+@keyframes g{25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<style>
+#loader{position:fixed;inset:0;z-index:200;display:grid;place-items:center;color:#f2e9dc;pointer-events:all}
+#loader .pn{position:absolute;left:0;right:0;height:50.5%;background:#0d0b0a}
+#loader .pn.t{top:0}#loader .pn.b{bottom:0}
+#loader .in{position:relative;z-index:1;display:grid;justify-items:center;gap:26px;text-align:center}
+#loader .eq{display:flex;align-items:center;gap:5px;height:64px}
+#loader .eq i{width:5px;height:100%;border-radius:3px;background:var(--acc);transform-origin:center;animation:eq 1s ease-in-out infinite;animation-delay:calc(var(--d)*-1s)}
+@keyframes eq{0%,100%{transform:scaleY(.15)}50%{transform:scaleY(1)}}
+#loader .nm{font:800 clamp(28px,5vw,52px)/1 var(--disp);text-transform:uppercase;letter-spacing:.04em;overflow:hidden}
+#loader .nm span{display:inline-block}
+#loader .sub{font:italic clamp(18px,2.4vw,24px) var(--ser);color:#a59a8c;height:1.4em;overflow:hidden}
+#loader .sub span{display:block}
+#loader .cnt{position:absolute;right:clamp(16px,4vw,40px);bottom:clamp(12px,3vw,28px);z-index:1;font:900 clamp(90px,18vw,240px)/.8 var(--disp);color:#f2e9dc}
+#loader .cnt small{font-size:.3em;color:var(--acc)}
+#loader .bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--acc);transform:scaleX(0);transform-origin:left;z-index:1}
+#loader .now{position:absolute;left:clamp(16px,4vw,40px);bottom:clamp(16px,3vw,32px);z-index:1;font-size:14px;color:#a59a8c}
+html.loading,html.loading body{overflow:hidden}
+</style>
+<div id="loader" aria-hidden="true">
+  <div class="pn t"></div><div class="pn b"></div>
+  <div class="in">
+    <div class="eq" id="eq"></div>
+    <div class="nm"><span>Pritika Shalya</span></div>
+    <div class="sub"><span id="stat">Warming up the mic…</span></div>
+  </div>
+  <div class="now">Now playing — <em>Midnight Raag</em></div>
+  <div class="cnt"><span id="cnt">0</span><small>%</small></div>
+  <div class="bar" id="lbar"></div>
+</div>
+<script>document.documentElement.classList.add('loading')</script>
+
+<style>
+#prog{position:fixed;top:0;left:0;right:0;height:3px;background:var(--acc);transform:scaleX(0);transform-origin:left;z-index:60}
+</style>
+<div id="prog" aria-hidden="true"></div>
+
+<style>
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,4vw,40px);mix-blend-mode:difference;color:#f2e9dc}
+nav b{font:800 22px var(--disp);letter-spacing:.02em}
+nav div{display:flex;gap:clamp(12px,3vw,32px);font-size:15px}
+nav a{text-decoration:none;padding:10px 0;display:inline-block}
+nav a:hover{text-decoration:underline}
+</style>
+<nav><b>PS</b><div><a href="#work">Work</a><a href="#about">About</a><a href="#music">Music</a><a href="#contact">Contact</a></div></nav>
+
+<style>
+.hero{height:100svh;position:relative;display:grid;place-items:center;overflow:hidden}
+.hero .frame{position:absolute;inset:0;overflow:hidden;z-index:1;clip-path:inset(calc(50% - min(26.6vw,280px)) calc(50% - min(19vw,210px)) round 6px);will-change:clip-path}
+.hero .frame img{will-change:transform;transform:scale(1.35)}
+.hero .shade{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 50%,transparent 40%,#0d0b0acc);opacity:0;z-index:1;pointer-events:none}
+.hero h1{position:relative;z-index:2;font-size:clamp(46px,13.5vw,230px);display:flex;justify-content:center;width:100%;mix-blend-mode:difference;color:#f2e9dc;pointer-events:none}
+.hero h1 span{display:inline-block;will-change:transform}
+.hero h1 .o{overflow:hidden;padding-bottom:.04em}
+.hero .meta{position:absolute;bottom:22px;left:0;right:0;display:flex;justify-content:space-between;padding:0 clamp(16px,4vw,40px);font-size:15px;color:var(--dim);z-index:3}
+.hero .meta em{color:var(--ink);font-size:22px}
+.sample{font-size:13px;color:var(--dim)}
+@media(max-width:600px){.hero .frame{clip-path:inset(calc(50% - 41vw) 19vw round 6px)}}
+</style>
+<header class="hero" id="top">
+  <div class="frame"><img class="ph" src="images/hero-red-spotlight.jpg" alt="Pritika on stage under a red spotlight"></div>
+  <div class="shade" id="shade"></div>
+  <h1 id="name" aria-label="Pritika Shalya"></h1>
+  <div class="meta"><span>Singer · <em>songwriter</em></span><span>Scroll ↓</span></div>
+</header>
+
+<style>
+.marq{border-block:1px solid var(--line);overflow:hidden;padding:18px 0;white-space:nowrap}
+.marq .t{display:inline-flex;gap:40px;font:800 clamp(40px,7vw,96px)/1 var(--disp);text-transform:uppercase;will-change:transform}
+.marq .t i{font-style:normal;color:var(--acc)}
+</style>
+<div class="marq" aria-hidden="true"><div class="t" id="marq"></div></div>
+
+<style>
+.reel{height:100svh;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.reel .head{display:flex;justify-content:space-between;align-items:end;margin-bottom:28px}
+.reel h2{font-size:clamp(44px,7vw,96px)}
+h2 .m{display:block;overflow:hidden;padding-bottom:.06em}h2 .m>span{display:block}
+.track{display:flex;gap:clamp(14px,2vw,28px);padding-left:clamp(16px,4vw,40px);will-change:transform}
+.card{flex:none;width:clamp(240px,30vw,400px)}
+.card{will-change:transform}
+.card .img{aspect-ratio:4/5;overflow:hidden;border-radius:4px;transition:border-radius .5s}
+.card:hover .img{border-radius:120px 120px 6px 6px}
+.card .img .ph{transform:scale(1.25)}
+.card p{margin:12px 0 0;display:flex;justify-content:space-between;font-size:15px;color:var(--dim)}
+.card p b{color:var(--ink);font-weight:600}
+.card:nth-child(even){margin-top:60px}
+</style>
+<section class="reel" id="work">
+  <div class="wrap head"><h2>Selected <em>moments</em></h2><span class="sample">Temporary photos — swap in your own</span></div>
+  <div class="track" id="track"></div>
+</section>
+
+<style>
+.about{padding:clamp(100px,16vw,200px) 0}
+.about .k{font-size:15px;color:var(--acc);margin-bottom:24px}
+.about p.big{font:500 clamp(28px,4.2vw,58px)/1.12 'Inter Tight',sans-serif;letter-spacing:-.02em;margin:0;max-width:40ch}
+.about p.big .w{opacity:.15;transition:none}
+.about p.big em{font-size:1.08em}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:clamp(60px,8vw,100px);border-top:1px solid var(--line);padding-top:28px}
+.stats b{display:block;font:900 clamp(48px,7vw,96px)/1 var(--disp);color:var(--acc)}
+.stats span{color:var(--dim);font-size:15px}
+</style>
+<section class="about wrap" id="about">
+  <div class="k">About</div>
+  <p class="big" id="bio">I write songs for the hour after midnight — <em>soft, aching, honest</em> — and sing them like the room is empty. Rooted in Hindustani classical, raised on soul records, now somewhere in between.</p>
+  <div class="stats">
+    <div><b data-n="120">0</b><span>Live shows</span></div>
+    <div><b data-n="14">0</b><span>Original songs</span></div>
+    <div><b data-n="9">0</b><span>Cities toured</span></div>
+  </div>
+  <p class="sample">Sample bio and figures — replace with your own.</p>
+</section>
+
+<style>
+.music{min-height:100svh;padding:clamp(80px,10vw,140px) 0;position:relative}
+.music .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(30px,6vw,90px);align-items:center}
+.vinyl{aspect-ratio:1;border-radius:50%;position:relative;background:repeating-radial-gradient(circle,#161210 0 2px,#0a0807 2px 4px);box-shadow:0 30px 80px #0008;will-change:transform}
+.vinyl .lbl{position:absolute;inset:32%;border-radius:50%;overflow:hidden}
+.vinyl .lbl::after{content:'';position:absolute;inset:46%;border-radius:50%;background:var(--bg)}
+.vinyl::before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 40deg,#ffffff14 60deg,transparent 80deg 220deg,#ffffff10 240deg,transparent 260deg)}
+.music h2{font-size:clamp(44px,7vw,96px);margin-bottom:28px}
+.tracks{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.tracks li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:18px 4px;border-bottom:1px solid var(--line);cursor:pointer;transition:padding .35s,color .35s}
+.tracks li:hover,.tracks li.on{padding-left:18px;color:var(--acc)}
+.tracks .n{color:var(--dim);font-size:14px}
+.tracks .tt{font:800 clamp(24px,3vw,36px)/1 var(--disp);text-transform:uppercase}
+.tracks .d{color:var(--dim);font-size:14px}
+@media(max-width:760px){.music .grid{grid-template-columns:minmax(0,1fr)}.vinyl{max-width:340px;margin:0 auto}}
+</style>
+<section class="music" id="music">
+  <div class="wrap grid">
+    <div class="vinyl" id="vinyl"><div class="lbl"><img class="ph" id="cover" src="images/cover-01-midnight-raag.jpg" alt="Track cover"></div></div>
+    <div>
+      <h2>Listen <em>closely</em></h2>
+      <ul class="tracks" id="tracks"></ul>
+      <p class="sample">Sample track list.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.contact{min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(100px,12vw,160px) 0 28px;background:var(--acc);color:#140f0c;overflow:hidden}
+.contact .k{font-size:15px}
+.contact h2{font-size:clamp(64px,15vw,240px);line-height:.85}
+.contact h2 .ln{display:block;overflow:hidden}
+.contact h2 .ln span{display:block}
+.contact a.mail{display:inline-block;margin-top:28px;font:500 clamp(20px,3vw,34px) 'Inter Tight',sans-serif;text-decoration:none;border-bottom:2px solid;padding-bottom:4px}
+.contact footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;font-size:15px;border-top:1px solid #140f0c40;padding-top:18px;margin-top:60px}
+.contact footer div{display:flex;gap:22px;flex-wrap:wrap}
+.contact footer a{text-decoration:none;padding:10px 0}
+.contact footer a:hover{text-decoration:underline}
+</style>
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div class="k">Bookings, collaborations, or just to say hello</div>
+    <h2><span class="ln"><span>Let's make</span></span><span class="ln"><span><em>something</em></span></span><span class="ln"><span>beautiful</span></span></h2>
+    <a class="mail" href="mailto:hello@pritikashalya.com">hello@pritikashalya.com</a>
+  </div>
+  <div class="wrap"><footer><span>© 2026 Pritika Shalya</span><div><a href="https://instagram.com">Instagram</a><a href="https://open.spotify.com">Spotify</a><a href="https://youtube.com">YouTube</a></div></footer></div>
+</section>
+
+<style>
+.cur{position:fixed;top:0;left:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#f2e9dc;mix-blend-mode:difference;pointer-events:none;z-index:99;transition:width .3s,height .3s,margin .3s}
+.cur.big{width:64px;height:64px;margin:-32px 0 0 -32px}
+@media(hover:none){.cur{display:none}}
+</style>
+<div class="cur" id="cur" aria-hidden="true"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+{
+const NAME='PRITIKA SHALYA';
+const photos=[
+  {t:'Live at Blue Frog',y:'2026',img:'gallery-01-live-crowd.jpg',c1:'#ff4b2b',c2:'#4a1a12'},
+  {t:'Studio sessions',y:'2026',img:'gallery-02-studio-mic.jpg',c1:'#e8b98a',c2:'#3b2a1e'},
+  {t:'Monsoon tour',y:'2025',img:'gallery-03-monsoon-tour.jpg',c1:'#7a8cff',c2:'#1b1d3a'},
+  {t:'Backstage',y:'2025',img:'gallery-04-backstage-mirror.jpg',c1:'#ffd1a6',c2:'#5a3420'},
+  {t:'Unplugged',y:'2024',img:'gallery-05-unplugged.jpg',c1:'#ff7aa8',c2:'#3a1426'},
+  {t:'First single',y:'2024',img:'gallery-06-first-single.jpg',c1:'#9be0c4',c2:'#16302a'}
+];
+const tracks=[
+  {t:'Midnight Raag',d:'4:12',img:'cover-01-midnight-raag.jpg',c1:'#ff4b2b',c2:'#5a1e10'},
+  {t:'Salt & Rain',d:'3:48',img:'cover-02-salt-and-rain.jpg',c1:'#7a8cff',c2:'#1b1d3a'},
+  {t:'Slow Burn',d:'5:01',img:'cover-03-slow-burn.jpg',c1:'#ffd1a6',c2:'#5a3420'},
+  {t:'Paper Moon',d:'3:27',img:'cover-04-paper-moon.jpg',c1:'#ff7aa8',c2:'#3a1426'}
+];
+
+const h1=document.getElementById('name');
+h1.innerHTML=[...NAME].map(c=>`<span aria-hidden="true">${c===' '?'&nbsp;':c}</span>`).join('');
+
+const m=document.getElementById('marq');
+const chunk='<span>Singer</span><i>✦</i><span>Songwriter</span><i>✦</i><span>Performer</span><i>✦</i>';
+m.innerHTML=chunk.repeat(6);
+
+document.getElementById('track').innerHTML=photos.map((p,i)=>`<figure class="card" style="margin:0"><div class="img"><img class="ph" src="images/${p.img}" alt="${p.t}" loading="lazy"></div><p><b>${p.t}</b><span>${p.y}</span></p></figure>`).join('');
+
+tracks.forEach(t=>{const i=new Image();i.src='images/'+t.img});
+const tl=document.getElementById('tracks');
+tl.innerHTML=tracks.map((t,i)=>`<li data-i="${i}" class="${i?'':'on'}" tabindex="0"><span class="n">0${i+1}</span><span class="tt">${t.t}</span><span class="d">${t.d}</span></li>`).join('');
+const cover=document.getElementById('cover');
+const pick=li=>{const t=tracks[li.dataset.i];tl.querySelectorAll('li').forEach(x=>x.classList.toggle('on',x===li));cover.src='images/'+t.img};
+tl.addEventListener('mouseover',e=>{const li=e.target.closest('li');if(li)pick(li)});
+tl.addEventListener('click',e=>{const li=e.target.closest('li');if(li)pick(li)});
+tl.addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closest('li');if(li)pick(li)}});
+
+const bio=document.getElementById('bio');
+const wrapWords=node=>{[...node.childNodes].forEach(n=>{if(n.nodeType===3){const f=document.createDocumentFragment();n.textContent.split(/(\s+)/).forEach(w=>{if(!w.trim()){f.append(w);return}const s=document.createElement('span');s.className='w';s.textContent=w;f.append(s)});n.replaceWith(f)}else wrapWords(n)})};
+wrapWords(bio);
+
+const cur=document.getElementById('cur');
+let mx=innerWidth/2,my=innerHeight/2,cx=mx,cy=my;
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
+document.addEventListener('pointerover',e=>{cur.classList.toggle('big',!!e.target.closest('a,li,.card'))});
+const loop=()=>{cx+=(mx-cx)*.16;cy+=(my-cy)*.16;cur.style.transform=`translate3d(${cx}px,${cy}px,0)`;requestAnimationFrame(loop)};loop();
+
+/* hero letters: mask > letter */
+h1.innerHTML=[...NAME].map(c=>`<span class="o" aria-hidden="true"><span>${c===' '?'&nbsp;':c}</span></span>`).join('');
+/* headings: mask reveal */
+document.querySelectorAll('.reel h2,.music h2').forEach(h=>h.innerHTML=`<span class="m"><span>${h.innerHTML}</span></span>`);
+/* loader */
+const loader=document.getElementById('loader'),cntEl=document.getElementById('cnt'),lbar=document.getElementById('lbar');
+document.getElementById('eq').innerHTML=Array.from({length:28},(_,i)=>`<i style="--d:${(Math.sin(i*1.7)*.5+.5).toFixed(2)};height:${30+Math.abs(Math.sin(i*.6))*70}%"></i>`).join('');
+const imgs=[...document.images];let got=0;
+imgs.forEach(im=>{if(im.complete)got++;else{im.addEventListener('load',()=>got++,{once:true});im.addEventListener('error',()=>got++,{once:true})}});
+const t0=performance.now();let shown=0,forced=false;setTimeout(()=>forced=true,7000);
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const showAll=()=>{bio.querySelectorAll('.w').forEach(w=>w.style.opacity=1);document.querySelectorAll('[data-n]').forEach(b=>b.textContent=b.dataset.n+'+')};
+const unlock=()=>{document.documentElement.classList.remove('loading');loader.remove()};
+
+if(!window.gsap||!window.ScrollTrigger||reduce){
+  showAll();const fin=()=>{cntEl.textContent=100;setTimeout(unlock,250)};
+  if(document.readyState==='complete')fin();else addEventListener('load',fin);setTimeout(fin,4000);
+}else{
+  gsap.registerPlugin(ScrollTrigger);
+  ScrollTrigger.config({ignoreMobileResize:true});
+  let lenis;
+  if(window.Lenis){
+    lenis=new Lenis({duration:1.35,easing:t=>Math.min(1,1.001-Math.pow(2,-10*t)),smoothWheel:true,wheelMultiplier:.9,touchMultiplier:1.5});
+    lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);lenis.stop();
+    document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();lenis.scrollTo(a.getAttribute('href'),{duration:1.8})}));
+  }
+
+  /* ---- loader run ---- */
+  gsap.from('#loader .nm span',{yPercent:110,duration:1,ease:'expo.out',delay:.1});
+  gsap.from('#loader .sub,#loader .now',{opacity:0,y:12,duration:.8,delay:.4,stagger:.1});
+  const steps=['Warming up the mic…','Rigging the stage lights…','Tuning the guitars…','Soundcheck — one, two, one, two…','Lighting the fog machine…','Dimming the house lights…','Cue the spotlight.'];
+  const stat=document.getElementById('stat');let step=0;
+  const setStep=n=>{if(n===step)return;step=n;gsap.timeline().to(stat,{yPercent:-110,opacity:0,duration:.22,ease:'power2.in'}).add(()=>stat.textContent=steps[n]).fromTo(stat,{yPercent:110,opacity:0},{yPercent:0,opacity:1,duration:.35,ease:'power3.out'})};
+  const tick=()=>{
+    const real=forced?100:(got/Math.max(1,imgs.length))*100;
+    const time=Math.min(100,(performance.now()-t0)/3200*100);
+    const target=Math.min(real,time);
+    shown+=(target-shown)*.12; if(target>=100&&shown>99.5)shown=100;
+    cntEl.textContent=Math.floor(shown);setStep(Math.min(steps.length-1,Math.floor(shown/100*(steps.length-1)+.0001)));lbar.style.transform=`scaleX(${shown/100})`;
+    if(shown>=100){gsap.ticker.remove(tick);gsap.delayedCall(.45,exit)}
+  };
+  gsap.ticker.add(tick);
+
+  const letters=h1.querySelectorAll('.o>span'),masks=h1.querySelectorAll('.o');
+  gsap.set(letters,{yPercent:115});gsap.set('.hero .meta',{opacity:0,y:20});
+  function exit(){
+    gsap.timeline({onComplete:()=>{unlock();lenis&&lenis.start();ScrollTrigger.refresh()}})
+      .to('#loader .in,#loader .now',{y:-40,opacity:0,duration:.6,ease:'power3.in'},.15)
+      .to('#loader .cnt',{yPercent:-30,opacity:0,duration:.6,ease:'power3.in'},.1)
+      .to('#loader .bar',{scaleX:0,transformOrigin:'right',duration:.5,ease:'power3.in'},.1)
+      .to('#loader .pn.t',{yPercent:-100,duration:1.1,ease:'expo.inOut'},.55)
+      .to('#loader .pn.b',{yPercent:100,duration:1.1,ease:'expo.inOut'},.55)
+      .add(intro,1.05);
+  }
+  function intro(){
+    gsap.to(letters,{yPercent:0,stagger:.045,duration:1.2,ease:'expo.out'});
+    gsap.from('.hero .frame img',{scale:1.8,duration:2,ease:'expo.out'});
+    gsap.to('.hero .meta',{opacity:1,y:0,duration:1,delay:.5,ease:'power3.out'});
+    gsap.from('nav',{y:-30,opacity:0,duration:1,delay:.4,ease:'power3.out'});
+  }
+
+  /* ---- hero: clip-path grows to full bleed ---- */
+  const clipStart=()=>{const w=innerWidth,h=innerHeight,cw=w<600?w*.62:Math.min(w*.38,420),ch=cw*4/3,v=Math.max(0,(h-ch)/2),x=(w-cw)/2;return `inset(${v}px ${x}px ${v}px ${x}px round 6px)`};
+  const frame=document.querySelector('.hero .frame');
+  const hero=gsap.timeline({scrollTrigger:{trigger:'.hero',start:'top top',end:'+=130%',scrub:1.2,pin:true,anticipatePin:1,invalidateOnRefresh:true}});
+  hero.fromTo(frame,{clipPath:clipStart},{clipPath:'inset(0px 0px 0px 0px round 0px)',ease:'power2.inOut'},0)
+      .fromTo('.hero .frame img',{scale:1.35},{scale:1,ease:'none'},0)
+      .to(masks,{x:i=>(i-(masks.length-1)/2)*70,y:i=>(i%2?-1:1)*90,rotate:i=>(i%2?-1:1)*8,opacity:0,ease:'power1.in'},0)
+      .to('.hero .meta',{opacity:0,ease:'none',duration:.3},0)
+      .to('#shade',{opacity:1,ease:'none'},.5);
+
+  /* ---- scroll progress ---- */
+  gsap.to('#prog',{scaleX:1,ease:'none',scrollTrigger:{start:0,end:'max',scrub:.3}});
+
+  /* ---- velocity marquee ---- */
+  let dir=1,base=0;const mw=()=>m.scrollWidth/2;
+  gsap.ticker.add(()=>{const v=lenis?lenis.velocity:0;dir=v<0?-1:v>0?1:dir;base-=(1+Math.min(Math.abs(v),60)*.35)*dir;const w=mw();if(base<-w)base+=w;if(base>0)base-=w;m.style.transform=`translate3d(${base}px,0,0)`});
+
+  /* ---- horizontal reel with velocity skew ---- */
+  const track=document.getElementById('track');
+  const dist=()=>track.scrollWidth-innerWidth+80;
+  const reelTw=gsap.to(track,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'.reel',start:'top top',end:()=>'+='+dist()*1.1,scrub:1.2,pin:true,anticipatePin:1,invalidateOnRefresh:true}});
+  gsap.utils.toArray('.card .ph').forEach(p=>gsap.fromTo(p,{xPercent:-8},{xPercent:8,ease:'none',scrollTrigger:{trigger:p,containerAnimation:reelTw,start:'left right',end:'right left',scrub:true}}));
+  gsap.utils.toArray('.card').forEach(c=>gsap.from(c,{rotate:5,y:80,opacity:.15,ease:'none',scrollTrigger:{trigger:c,containerAnimation:reelTw,start:'left 98%',end:'left 55%',scrub:true}}));
+  const cards=gsap.utils.toArray('.card');
+  const skew=gsap.quickTo(cards,'skewX',{duration:.5,ease:'power3'});
+  if(lenis)lenis.on('scroll',({velocity})=>skew(gsap.utils.clamp(-7,7,-velocity*.25)));
+
+  /* ---- headings ---- */
+  gsap.utils.toArray('h2 .m>span').forEach(el=>gsap.from(el,{yPercent:110,duration:1.2,ease:'expo.out',scrollTrigger:{trigger:el.parentNode,start:'top 85%'}}));
+
+  /* ---- bio + stats ---- */
+  gsap.to(bio.querySelectorAll('.w'),{opacity:1,stagger:.1,ease:'none',scrollTrigger:{trigger:bio,start:'top 80%',end:'bottom 45%',scrub:true}});
+  document.querySelectorAll('[data-n]').forEach(b=>{const o={v:0};gsap.to(o,{v:+b.dataset.n,duration:2,ease:'power3.out',scrollTrigger:{trigger:b,start:'top 85%'},onUpdate:()=>b.textContent=Math.round(o.v)+'+'})});
+
+  /* ---- music ---- */
+  gsap.to('#vinyl',{rotate:720,ease:'none',scrollTrigger:{trigger:'.music',start:'top bottom',end:'bottom top',scrub:1}});
+  gsap.from('#vinyl',{xPercent:-50,scale:.8,opacity:0,ease:'power2.out',scrollTrigger:{trigger:'.music',start:'top 85%',end:'top 30%',scrub:1.2}});
+  gsap.from('.tracks li',{y:40,opacity:0,stagger:.08,duration:.9,ease:'power3.out',scrollTrigger:{trigger:'.tracks',start:'top 80%'}});
+  tl.addEventListener('mouseover',e=>{if(e.target.closest('li'))gsap.fromTo('#cover',{scale:1.25,opacity:.4},{scale:1,opacity:1,duration:.6,ease:'power3.out',overwrite:true})});
+
+  /* ---- magnetic nav ---- */
+  document.querySelectorAll('nav a').forEach(a=>{
+    a.addEventListener('pointermove',e=>{const r=a.getBoundingClientRect();gsap.to(a,{x:(e.clientX-r.left-r.width/2)*.35,y:(e.clientY-r.top-r.height/2)*.35,duration:.4})});
+    a.addEventListener('pointerleave',()=>gsap.to(a,{x:0,y:0,duration:.7,ease:'elastic.out(1,.4)'}));
+  });
+
+  /* ---- contact ---- */
+  gsap.from('.contact h2 .ln span',{yPercent:105,stagger:.12,duration:1.2,ease:'expo.out',scrollTrigger:{trigger:'.contact',start:'top 60%'}});
+  gsap.from('.contact',{clipPath:'inset(14% 8% 0% 8% round 40px)',ease:'none',scrollTrigger:{trigger:'.contact',start:'top bottom',end:'top 25%',scrub:1}});
+}
+}
+</script>
+</body>
+</html>
