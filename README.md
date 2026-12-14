@@ -28,7 +28,9 @@ All of these are at the top of the last `<script>` in `index.html`.
 | `HERO_PHOTO_ALT` | Short description of the hero photo (for screen readers and Google) | Text |
 | `PROFILE_PHOTO` | Small round profile picture in the Instagram phone | Square, 400 × 400 |
 | `ALBUMS` | The "Selected moments" album cards | Portrait 4:5, 1200 × 1500 |
-| `INSTA_POSTS` | Posts (photo + caption) in the phone's scrolling feed | Portrait 4:5, 1080 × 1350 |
+| `INSTAGRAM_HANDLE` | Your Instagram username, used for every Instagram link and name on the page | Text, no @ |
+| `BEHOLD_FEED_URL` | Your live feed link. Fills the phone with your real posts (see **Live Instagram** below) | Link |
+| `INSTA_POSTS` | Sample posts (photo + caption) shown in the phone until the live feed is connected | Portrait 4:5, 1080 × 1350 |
 | `INSTA_GRID` | 3-column photo grid under the phone's profile | Portrait 3:4 or square |
 | `INSTA_HIGHLIGHTS` | Round story highlights in the phone | Square |
 | `FLOATING_CARDS` | Small cards floating around the phone | Square, 600 × 600 |
@@ -62,9 +64,41 @@ Each album card looks like this in the settings:
 
   The first number moves the crop left ↔ right (`0%` keeps the left side, `50%` the middle, `100%` the right side). The second moves it top ↕ bottom. A plain `'my-photo.jpg'` keeps the middle.
 - **Clicking a card always shows the full, uncropped photos.**
+- **Add a one-line caption** under a photo in the album viewer with `caption`:
+
+  ```js
+  { file: 'ifb-01-on-stage.jpg', focus: '53% 50%', caption: 'Eyes closed, mic up — singing live at IFP Season 16.' },
+  ```
+
+  The caption changes with the photo as you click the arrows, swipe, use the arrow keys or scroll with the mouse wheel or trackpad. Albums with no captions simply don't show the caption line.
 - Optional: `fit: 'whole'` shows a single photo uncropped inside the card, on a soft blurred fill.
 
 On a laptop the row always shows 3 albums plus half of the 4th, so keep **at least 5 albums** for the sideways scroll to feel right.
+
+---
+
+## Live Instagram (real posts in the phone)
+
+The phone in **"Catch me on the gram"** can show your real, latest Instagram posts, profile picture, bio and follower count. Grid photos and "View on Instagram ↗" open the real posts. It runs through **Behold**, a free service, because Instagram no longer lets websites read posts directly.
+
+**One-time setup (about 10 minutes):**
+
+1. **Switch Instagram to a Creator account.** In the Instagram app: *Settings → Account type and tools → Switch to professional account → Creator*. It's free and you can switch back any time. Personal accounts can't be connected.
+2. **Sign up at [behold.so](https://behold.so)** (free plan) and click **Add source** to connect **@do.re.mi.somi**.
+3. Click **+ Add Feed**, choose **JSON**, then **Create feed**.
+4. Open the new feed and **copy its feed URL**. It looks like `https://feeds.behold.so/AbC123xyz`.
+5. In `index.html`, paste it into the settings:
+
+   ```js
+   const BEHOLD_FEED_URL  = 'https://feeds.behold.so/AbC123xyz';
+   ```
+
+6. Upload `index.html` to GitHub. Done.
+
+**Good to know:**
+- **Free plan:** your latest **6 posts**, refreshed **once a day**, up to **1,200 page views a month**. The site saves the feed in each visitor's browser for 6 hours, so repeat visits don't use up views. Behold's $10/month plan raises this to 50 posts, hourly updates and 15,000 views.
+- **If anything goes wrong** (limit reached, Instagram down, link missing), the phone quietly shows the sample posts from the settings instead. The section never looks broken.
+- **Instagram doesn't share Story highlights**, so the round highlight bubbles still come from `INSTA_HIGHLIGHTS`. Set it to `[]` to hide them. The floating cards and pop-up notifications beside the phone also stay as set in the settings.
 
 ---
 
@@ -96,7 +130,8 @@ These are placeholder photos. You can delete any you're no longer using once not
 
 ## Other text you might want to change
 
-- **Instagram handle:** search `index.html` for `pritikashalya` and replace every match.
+- **Instagram handle:** change `INSTAGRAM_HANDLE` in the settings block. Every link and name updates by itself.
+- **Name, tagline and bio in the phone:** `INSTA_NAME`, `INSTA_TAGLINE` and `INSTA_BIO`, just below the handle.
 - **Email:** search for `hello@pritikashalya.com`.
 - **Bio and numbers:** search for `id="bio"` and `data-n=`.
 - **Big name at the top:** search for `const NAME='SOMI'`.
