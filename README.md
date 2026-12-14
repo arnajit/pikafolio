@@ -24,7 +24,7 @@ All of these are at the top of the last `<script>` in `index.html`.
 | Setting | What it changes | Best shape / size |
 |---|---|---|
 | `IMAGE_FOLDER` | Folder the photos live in. Leave as `'images/'`. | — |
-| `HERO_PHOTO` | Big round photo behind the name at the top | Portrait 3:4, about 1500 × 2000 |
+| `HERO_PHOTO` | Big round photo behind the name at the top (now `ifb-hero.jpg`) | **Square**, 1800 × 1800, face in the upper third so the name doesn't cover it |
 | `HERO_PHOTO_ALT` | Short description of the hero photo (for screen readers and Google) | Text |
 | `PROFILE_PHOTO` | Small round profile picture in the Instagram phone | Square, 400 × 400 |
 | `ALBUMS` | The "Selected moments" album cards | Portrait 4:5, 1200 × 1500 |
@@ -54,13 +54,15 @@ Each album card looks like this in the settings:
 - **Add another album:** copy a whole `{ title: … ]},` block and paste it below the last one.
 - **Remove an album:** delete its whole block.
 - **Rename one:** change `title` and `year`.
-- **Wide photo cut off in the card?** Album cards are tall (portrait), so a wide photo shows only its middle. To choose which part stays visible, write the photo like this:
+- **Every photo fills the tall (portrait) card.** A wide (landscape) photo gets trimmed at the sides, so tell the card which part to keep with `focus`:
 
   ```js
-  { file: 'ifb-04-backstage-selfie.jpg', focus: '100% 50%' },
+  { file: 'ifb-05-with-the-gang.jpg', focus: '12% 50%' },
   ```
 
-  The first number moves left ↔ right (`0%` = left edge, `50%` = middle, `100%` = right edge), and the second moves top ↕ bottom. The full photo always shows when the album is opened.
+  The first number moves the crop left ↔ right (`0%` keeps the left side, `50%` the middle, `100%` the right side). The second moves it top ↕ bottom. A plain `'my-photo.jpg'` keeps the middle.
+- **Clicking a card always shows the full, uncropped photos.**
+- Optional: `fit: 'whole'` shows a single photo uncropped inside the card, on a soft blurred fill.
 
 On a laptop the row always shows 3 albums plus half of the 4th, so keep **at least 5 albums** for the sideways scroll to feel right.
 
