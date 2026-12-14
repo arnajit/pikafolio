@@ -228,7 +228,8 @@ h2 .m{display:block;overflow:hidden;padding-bottom:.06em}h2 .m>span{display:bloc
 @media(max-height:760px){.reel h2{font-size:clamp(40px,5.6vw,76px)}}
 @media(max-width:1024px){.reel{--n:2.5}}
 @media(max-width:640px){.reel{--n:1.25;--pad:24px}.reel .sample{display:none}}
-@media(hover:none){.card .open{opacity:1;transform:none}}
+/* phones/tablets: no "View album" tag — tapping the card opens the album */
+@media(hover:none){.card .open{display:none}}
 </style>
 <section class="reel" id="work">
   <div class="wrap head"><h2>Selected <em>moments</em></h2><span class="sample">Temporary photos — swap in your own</span></div>
