@@ -75,7 +75,7 @@ nav a{text-decoration:none;padding:10px 0;display:inline-block;color:#d9cfc2;tra
 nav a:hover{color:var(--acc)}
 @media(max-width:700px){nav b{font-size:14px;letter-spacing:.06em;gap:8px}nav div{letter-spacing:.1em;gap:14px}}
 </style>
-<nav><b><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="8"/></svg><span>do.re.mi.somi</span></b><div><a href="#work">WORK</a><a href="#about">ABOUT</a><a href="#contact">CONTACT</a></div></nav>
+<nav><b><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="8"/></svg><span>do.re.mi.somi</span></b><div><a href="#about">ABOUT</a><a href="#work">WORK</a><a href="#contact">CONTACT</a></div></nav>
 
 <style>
 .hero{height:100svh;min-height:620px;position:relative;overflow:hidden;isolation:isolate}
@@ -155,6 +155,38 @@ nav a:hover{color:var(--acc)}
 <div class="marq" aria-hidden="true"><div class="t" id="marq"></div></div>
 
 <style>
+/* About sits between the hero and "Selected moments".
+   Side padding is set here on purpose: it keeps the text off the screen edges on phones. */
+.about{padding:clamp(110px,14vw,180px) clamp(24px,6vw,48px) clamp(90px,11vw,150px)}
+.about .k{font-size:15px;color:var(--acc);margin-bottom:24px}
+.about p.big{font:500 clamp(28px,4.2vw,58px)/1.12 'Inter Tight',sans-serif;letter-spacing:-.02em;margin:0;max-width:40ch}
+.about p.big .w{opacity:.15;transition:none}
+.about p.big em{font-size:1.08em}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:clamp(60px,8vw,100px);border-top:1px solid var(--line);padding-top:28px}
+.stats b{display:block;font:900 clamp(48px,7vw,96px)/1 var(--disp);color:var(--acc)}
+.stats span{color:var(--dim);font-size:15px}
+.about .sample{margin:28px 0 0;font-size:13px;color:var(--dim)}
+@media(max-width:640px){
+  .about{padding:96px 28px 88px}
+  .about .k{margin-bottom:18px}
+  .about p.big{font-size:clamp(26px,7.4vw,34px);line-height:1.18}
+  .stats{gap:14px;margin-top:56px;padding-top:22px}
+  .stats b{font-size:clamp(40px,12vw,56px)}
+  .stats span{display:block;font-size:13px;line-height:1.3;margin-top:4px}
+}
+</style>
+<section class="about wrap" id="about">
+  <div class="k">About</div>
+  <p class="big" id="bio">I write songs for the hour after midnight — <em>soft, aching, honest</em> — and sing them like the room is empty. Rooted in Hindustani classical, raised on soul records, now somewhere in between.</p>
+  <div class="stats">
+    <div><b data-n="120">0</b><span>Live shows</span></div>
+    <div><b data-n="14">0</b><span>Original songs</span></div>
+    <div><b data-n="9">0</b><span>Cities toured</span></div>
+  </div>
+  <p class="sample">Sample bio and figures — replace with your own.</p>
+</section>
+
+<style>
 /* ---- Selected moments: album reel ----
    Laptop/desktop: exactly 3 full albums + half of the 4th in view.
    --vw is the real viewport width without the scrollbar (set in the script). */
@@ -188,7 +220,7 @@ h2 .m{display:block;overflow:hidden;padding-bottom:.06em}h2 .m>span{display:bloc
 .card:focus-visible .img{outline:2px solid var(--acc);outline-offset:3px}
 @media(max-height:760px){.reel h2{font-size:clamp(40px,5.6vw,76px)}}
 @media(max-width:1024px){.reel{--n:2.5}}
-@media(max-width:640px){.reel{--n:1.25}.reel .sample{display:none}}
+@media(max-width:640px){.reel{--n:1.25;--pad:24px}.reel .sample{display:none}}
 @media(hover:none){.card .open{opacity:1;transform:none}}
 </style>
 <section class="reel" id="work">
@@ -234,26 +266,6 @@ html.ab-open,html.ab-open body{overflow:hidden}
   <div class="ab-thumbs" id="abThumbs"></div>
 </div>
 
-<style>
-.about{padding:clamp(100px,16vw,200px) 0}
-.about .k{font-size:15px;color:var(--acc);margin-bottom:24px}
-.about p.big{font:500 clamp(28px,4.2vw,58px)/1.12 'Inter Tight',sans-serif;letter-spacing:-.02em;margin:0;max-width:40ch}
-.about p.big .w{opacity:.15;transition:none}
-.about p.big em{font-size:1.08em}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:clamp(60px,8vw,100px);border-top:1px solid var(--line);padding-top:28px}
-.stats b{display:block;font:900 clamp(48px,7vw,96px)/1 var(--disp);color:var(--acc)}
-.stats span{color:var(--dim);font-size:15px}
-</style>
-<section class="about wrap" id="about">
-  <div class="k">About</div>
-  <p class="big" id="bio">I write songs for the hour after midnight — <em>soft, aching, honest</em> — and sing them like the room is empty. Rooted in Hindustani classical, raised on soul records, now somewhere in between.</p>
-  <div class="stats">
-    <div><b data-n="120">0</b><span>Live shows</span></div>
-    <div><b data-n="14">0</b><span>Original songs</span></div>
-    <div><b data-n="9">0</b><span>Cities toured</span></div>
-  </div>
-  <p class="sample">Sample bio and figures — replace with your own.</p>
-</section>
 
 <style>
 .gram{height:100svh;position:relative;overflow:hidden;display:grid;align-items:center}
@@ -702,6 +714,10 @@ if(!window.gsap||!window.ScrollTrigger||reduce){
   let dir=1,base=0;const mw=()=>m.scrollWidth/2;
   gsap.ticker.add(()=>{const v=lenis?lenis.velocity:0;dir=v<0?-1:v>0?1:dir;base-=(1+Math.min(Math.abs(v),60)*.35)*dir;const w=mw();if(base<-w)base+=w;if(base>0)base-=w;m.style.transform=`translate3d(${base}px,0,0)`});
 
+  /* ---- bio + stats ---- */
+  gsap.to(bio.querySelectorAll('.w'),{opacity:1,stagger:.1,ease:'none',scrollTrigger:{trigger:bio,start:'top 80%',end:'bottom 45%',scrub:true}});
+  document.querySelectorAll('[data-n]').forEach(b=>{const o={v:0};gsap.to(o,{v:+b.dataset.n,duration:2,ease:'power3.out',scrollTrigger:{trigger:b,start:'top 85%'},onUpdate:()=>b.textContent=Math.round(o.v)+'+'})});
+
   /* ---- horizontal reel with velocity skew ---- */
   const track=document.getElementById('track');
   const dist=()=>track.scrollWidth-innerWidth+80;
@@ -716,10 +732,6 @@ if(!window.gsap||!window.ScrollTrigger||reduce){
 
   /* ---- headings ---- */
   gsap.utils.toArray('h2 .m>span').forEach(el=>gsap.from(el,{yPercent:110,duration:1.2,ease:'expo.out',scrollTrigger:{trigger:el.parentNode,start:'top 85%'}}));
-
-  /* ---- bio + stats ---- */
-  gsap.to(bio.querySelectorAll('.w'),{opacity:1,stagger:.1,ease:'none',scrollTrigger:{trigger:bio,start:'top 80%',end:'bottom 45%',scrub:true}});
-  document.querySelectorAll('[data-n]').forEach(b=>{const o={v:0};gsap.to(o,{v:+b.dataset.n,duration:2,ease:'power3.out',scrollTrigger:{trigger:b,start:'top 85%'},onUpdate:()=>b.textContent=Math.round(o.v)+'+'})});
 
   /* ---- instagram: pinned, phone feed scrolls, posts float ---- */
   const big=matchMedia('(min-width: 821px)').matches;
