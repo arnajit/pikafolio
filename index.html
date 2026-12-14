@@ -423,19 +423,20 @@ const PROFILE_PHOTO  = 'hero-pink-spotlight.jpg';   // small round photo in the 
    One block per album card. First photo = the cover.
    All photos slide inside the card and open in the album viewer on click.
    Best size: portrait 4:5, e.g. 1200 x 1500.
-   Wide (landscape) photos are shown whole automatically, with a soft blurred
-   fill above and below — nothing gets cut. Tall photos fill the frame.
-   Want a wide photo to fill the frame instead? Write it like this:
-     { file: 'my-photo.jpg', fit: 'cover', focus: '50% 50%' },
-   focus: first number = left↔right (0% left, 50% middle, 100% right),
-   second = top↕bottom.  fit: 'whole' forces any photo to show whole. */
+   Every photo fills the tall (portrait) card. Wide photos get trimmed at the
+   sides, so tell the card which part to keep with focus:
+     { file: 'my-photo.jpg', focus: '30% 50%' },
+   focus: first number = left↔right (0% keeps the left side, 50% the middle,
+   100% the right side), second = top↕bottom. Plain 'my-photo.jpg' = middle.
+   The full, uncropped photo always shows when the album is opened.
+   (Optional: fit: 'whole' shows a photo uncropped in the card, on a blurred fill.) */
 const ALBUMS = [
   { title: 'IFB', year: '2026', photos: [
-      { file: 'ifb-01-on-stage.jpg', fit: 'cover', focus: '53% 50%' },   // cover — fills the frame, centred on her
-      'ifb-02-festival-stage.jpg',
-      'ifb-03-in-the-crowd.jpg',
-      'ifb-04-backstage-selfie.jpg',
-      'ifb-05-with-the-gang.jpg',
+      { file: 'ifb-01-on-stage.jpg',         focus: '53% 50%' },   // cover — centred on her
+      { file: 'ifb-02-festival-stage.jpg',   focus: '54% 50%' },   // her on the stage
+      { file: 'ifb-03-in-the-crowd.jpg',     focus: '50% 50%' },   // the two faces in the middle
+      { file: 'ifb-04-backstage-selfie.jpg', focus: '61% 50%' },   // both faces in frame
+      { file: 'ifb-05-with-the-gang.jpg',    focus: '12% 50%' },   // left two of the group
   ]},
   { title: 'Studio sessions', year: '2026', photos: [
       'gallery-02-studio-mic.jpg',
@@ -555,10 +556,9 @@ cardEls.forEach((card,i)=>{
   if(calm)return;
   setTimeout(()=>setInterval(()=>{if(!document.hidden&&!abOpen)show(card._k+1)},3200),1200+i*650);
 });
-/* wide photos fit whole inside the tall frame; tall/square ones fill it (override per photo with fit:'cover' or fit:'whole') */
+/* every photo fills the portrait frame (focus picks the crop); fit:'whole' shows one uncropped */
 document.querySelectorAll('.card .sl').forEach(sl=>{const im=sl.querySelector('.ph'),mode=sl.dataset.fit;
-  const decide=()=>{if(!im.naturalWidth)return;sl.classList.toggle('fit',mode==='whole'||(mode!=='cover'&&im.naturalWidth/im.naturalHeight>1.05))};
-  if(mode==='whole')sl.classList.add('fit');if(im.complete)decide();else im.addEventListener('load',decide,{once:true})});
+  sl.classList.toggle('fit',mode==='whole')});
 /* start fetching every album photo once the page itself has loaded */
 addEventListener('load',()=>setTimeout(()=>document.querySelectorAll('.card .sl img').forEach(im=>im.loading='eager'),600));
 
