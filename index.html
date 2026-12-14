@@ -413,13 +413,18 @@ const PROFILE_PHOTO  = 'hero-pink-spotlight.jpg';   // small round photo in the 
 /* --- 2. "Selected moments" albums ---------------------------------------
    One block per album card. First photo = the cover.
    All photos slide inside the card and open in the album viewer on click.
-   Best size: portrait 4:5, e.g. 1200 x 1500.                              */
+   Best size: portrait 4:5, e.g. 1200 x 1500.
+   Wide photo getting cut off in the card? Write it with a focus instead:
+     { file: 'my-photo.jpg', focus: '75% 50%' },
+   First number = left↔right (0% left edge, 50% middle, 100% right edge),
+   second = top↕bottom. The full photo always shows when the album is opened. */
 const ALBUMS = [
-  { title: 'Live at Blue Frog', year: '2026', photos: [
-      'gallery-01-live-crowd.jpg',
-      'hero-pink-spotlight.jpg',
-      'cover-01-midnight-raag.jpg',
-      'gallery-06-first-single.jpg',
+  { title: 'IFB', year: '2026', photos: [
+      'ifb-01-on-stage.jpg',          // cover
+      'ifb-02-festival-stage.jpg',
+      'ifb-03-in-the-crowd.jpg',
+      { file: 'ifb-04-backstage-selfie.jpg', focus: '100% 50%' },   // keep the right side in the frame
+      'ifb-05-with-the-gang.jpg',
   ]},
   { title: 'Studio sessions', year: '2026', photos: [
       'gallery-02-studio-mic.jpg',
@@ -508,7 +513,7 @@ const setImg=(id,f,alt)=>{const el=document.getElementById(id);if(!el)return;el.
 setImg('heroImg',HERO_PHOTO,HERO_PHOTO_ALT);setImg('phoneAvatar',PROFILE_PHOTO);
 setImg('toastLiveImg',NOTIFICATION_PHOTO_LIVE);setImg('toastReelImg',NOTIFICATION_PHOTO_REEL);
 /* map the friendly settings onto what the rest of the script uses */
-const photos=ALBUMS.map(a=>({t:a.title,y:a.year,imgs:a.photos.filter(Boolean)})).filter(a=>a.imgs.length);
+const photos=ALBUMS.map(a=>{const l=a.photos.filter(Boolean).map(x=>typeof x==='string'?{f:x,pos:''}:{f:x.file,pos:x.focus||''});return {t:a.title,y:a.year,imgs:l.map(x=>x.f),pos:l.map(x=>x.pos)}}).filter(a=>a.imgs.length);
 const posts=INSTA_POSTS.map(p=>({img:p.photo,c:p.caption}));
 const floats=FLOATING_CARDS.map(f=>({img:f.photo,c:f.label,k:f.type,x:f.x,y:f.y,r:f.tilt,sp:f.speed}));
 const highlights=INSTA_HIGHLIGHTS.map(h=>[h.label,h.photo]);
@@ -522,7 +527,7 @@ const chunk='<span>Singer</span><i>✦</i><span>Songwriter</span><i>✦</i><span
 m.innerHTML=chunk.repeat(6);
 
 const ALB='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>';
-document.getElementById('track').innerHTML=photos.map((p,i)=>`<figure class="card" data-i="${i}" tabindex="0" role="button" aria-label="Open album: ${p.t}, ${p.imgs.length} photos"><div class="lift"><div class="img"><div class="par"><div class="strip">${[...p.imgs,p.imgs[0]].map((f,j)=>`<img class="ph" src="${pic(f)}" alt="${j?'':p.t}" loading="lazy" draggable="false">`).join('')}</div></div><span class="chip">${ALB}${p.imgs.length} photos</span><span class="open">View album</span><div class="dots">${p.imgs.map((_,j)=>`<i class="${j?'':'on'}"></i>`).join('')}</div></div><p><b>${p.t}</b><span>${p.y}</span></p></div></figure>`).join('');
+document.getElementById('track').innerHTML=photos.map((p,i)=>`<figure class="card" data-i="${i}" tabindex="0" role="button" aria-label="Open album: ${p.t}, ${p.imgs.length} photos"><div class="lift"><div class="img"><div class="par"><div class="strip">${[...p.imgs,p.imgs[0]].map((f,j)=>`<img class="ph" src="${pic(f)}"${(p.pos[j%p.imgs.length])?` style="object-position:${p.pos[j%p.imgs.length]}"`:''} alt="${j?'':p.t}" loading="lazy" draggable="false">`).join('')}</div></div><span class="chip">${ALB}${p.imgs.length} photos</span><span class="open">View album</span><div class="dots">${p.imgs.map((_,j)=>`<i class="${j?'':'on'}"></i>`).join('')}</div></div><p><b>${p.t}</b><span>${p.y}</span></p></div></figure>`).join('');
 /* real viewport width without the scrollbar, so "3 and a half" is exact */
 const setVW=()=>document.documentElement.style.setProperty('--vw',document.documentElement.clientWidth+'px');setVW();addEventListener('resize',setVW);
 
@@ -555,7 +560,7 @@ const openAlbum=card=>{
   const p=photos[+card.dataset.i];abList=p.imgs;abFrom=card;abOpen=true;
   document.getElementById('abTitle').textContent=p.t;document.getElementById('abYear').textContent=p.y;
   abView.innerHTML=abList.map((f,j)=>`<img src="${pic(f)}" alt="${p.t}, photo ${j+1}" draggable="false">`).join('');
-  abThumbs.innerHTML=abList.map((f,j)=>`<img src="${pic(f)}" alt="Show photo ${j+1}" data-j="${j}" draggable="false">`).join('');
+  abThumbs.innerHTML=abList.map((f,j)=>`<img src="${pic(f)}"${p.pos[j]?` style="object-position:${p.pos[j]}"`:''} alt="Show photo ${j+1}" data-j="${j}" draggable="false">`).join('');
   abGo(card._k%abList.length);
   document.documentElement.classList.add('ab-open');lenis&&lenis.stop();
   ab.classList.add('on');ab.setAttribute('aria-hidden','false');document.getElementById('abClose').focus({preventScroll:true});
