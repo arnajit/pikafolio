@@ -29,7 +29,7 @@ div.ph::after{content:attr(data-label);position:absolute;left:14px;bottom:12px;f
 
 <style>
 #loader{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#0d0b0a;color:#f2e9dc;pointer-events:all;overflow:hidden}
-#loader .lr{position:absolute;left:50%;top:50%;width:min(70vw,520px);aspect-ratio:1;translate:-50% -50%}
+#loader .lr{--lw:min(70vw,520px);position:absolute;left:calc(50% - var(--lw) / 2);top:calc(50% - var(--lw) / 2);width:var(--lw);aspect-ratio:1}
 #loader .lr i{position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--acc);opacity:0;animation:lwave 3.6s cubic-bezier(.2,.6,.3,1) infinite}
 #loader .lr i:nth-child(2){animation-delay:-1.2s}#loader .lr i:nth-child(3){animation-delay:-2.4s}
 @keyframes lwave{0%{transform:scale(.3);opacity:0}20%{opacity:.6}100%{transform:scale(1.2);opacity:0}}
@@ -79,9 +79,10 @@ nav a:hover{color:var(--acc)}
 
 <style>
 .hero{height:100svh;min-height:620px;position:relative;overflow:hidden;isolation:isolate}
-.portrait{position:absolute;left:50%;top:48%;width:min(64vw,880px,108svh);aspect-ratio:1;translate:-50% -50%;z-index:0;will-change:transform}
+/* centred with left/top maths, not CSS translate: GSAP moves/zooms this element, and in some browsers that wipes out a CSS translate and shoves the photo down-right */
+.portrait{--pw:min(64vw,880px,108svh);--py:48%;position:absolute;left:calc(50% - var(--pw) / 2);top:calc(var(--py) - var(--pw) / 2);width:var(--pw);aspect-ratio:1;z-index:0;will-change:transform}
 .portrait img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block;-webkit-mask:radial-gradient(circle at 50% 46%,#000 30%,#0008 48%,transparent 68%);mask:radial-gradient(circle at 50% 46%,#000 30%,#0008 48%,transparent 68%)}
-.rings{position:absolute;left:50%;top:46%;width:min(44vw,620px,76svh);aspect-ratio:1;translate:-50% -50%;z-index:1;pointer-events:none;will-change:transform}
+.rings{--rw:min(44vw,620px,76svh);--ry:46%;position:absolute;left:calc(50% - var(--rw) / 2);top:calc(var(--ry) - var(--rw) / 2);width:var(--rw);aspect-ratio:1;z-index:1;pointer-events:none;will-change:transform}
 .rings i{position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--acc);opacity:0;animation:wave 6s cubic-bezier(.2,.6,.3,1) infinite}
 .rings i:nth-child(2){animation-delay:-1.5s}.rings i:nth-child(3){animation-delay:-3s}.rings i:nth-child(4){animation-delay:-4.5s}
 .rings b{position:absolute;inset:6%;border-radius:50%;border:1px solid #f2e9dc22}
@@ -103,7 +104,8 @@ nav a:hover{color:var(--acc)}
 .livepill b{color:#3ddc84;font-weight:600}
 .livepill i{width:8px;height:8px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 0 #3ddc8499;animation:ping 1.8s infinite}
 @keyframes ping{70%{box-shadow:0 0 0 9px #3ddc8400}100%{box-shadow:0 0 0 0 #3ddc8400}}
-.vert{position:absolute;right:clamp(10px,1.6vw,28px);top:50%;z-index:4;writing-mode:vertical-rl;rotate:180deg;translate:0 -50%;font-size:11.5px;letter-spacing:.32em;color:var(--dim)}
+.vert{position:absolute;right:clamp(10px,1.6vw,28px);top:0;bottom:0;z-index:4;display:flex;align-items:center;pointer-events:none}
+.vert span{display:block;writing-mode:vertical-rl;transform:rotate(180deg);font-size:11.5px;letter-spacing:.32em;color:var(--dim)}
 
 .cta{position:absolute;left:clamp(16px,4vw,72px);bottom:84px;z-index:5;display:flex;flex-wrap:wrap;gap:12px}
 .cta a{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 26px;border-radius:999px;font-weight:600;font-size:16px;text-decoration:none;transition:transform .3s,background .3s,color .3s}
@@ -119,7 +121,7 @@ nav a:hover{color:var(--acc)}
   .vert{display:none}
   .livepill{top:74px;right:clamp(16px,4vw,72px);font-size:12.5px;padding:7px 12px 7px 10px}
   .intro{top:126px;max-width:300px}.intro p{font-size:14px}
-  .portrait{width:min(130vw,100svh);top:52%}.rings{width:min(86vw,64svh);top:50%}
+  .portrait{--pw:min(130vw,100svh);--py:52%}.rings{--rw:min(86vw,64svh);--ry:50%}
   .hero h1{bottom:36svh;font-size:clamp(96px,34vw,240px)}
   .hero .tagline{bottom:calc(36svh - 50px);font-size:clamp(28px,8vw,40px)}
   .cta{bottom:84px}.cta a{min-height:48px;padding:0 20px;font-size:15px}
@@ -136,7 +138,7 @@ nav a:hover{color:var(--acc)}
   </div>
 
   <span class="livepill" id="livepill"><i></i><b>Available</b> · replies within 48h</span>
-  <div class="vert" aria-hidden="true">POP · ENGLISH · BOLLYWOOD · INDEPENDENT</div>
+  <div class="vert" aria-hidden="true"><span>POP · ENGLISH · BOLLYWOOD · INDEPENDENT</span></div>
 
   <h1 id="name" aria-label="Somi — Pritika Shalya"></h1>
   <div class="tagline" id="tagline">Pop · English &amp; Bollywood</div>
@@ -322,8 +324,9 @@ html.ab-open,html.ab-open body{overflow:hidden}
 .post .act .lk.on{fill:var(--acc);stroke:var(--acc)}
 .post p{margin:0;padding:0 12px;font-size:12.5px;line-height:1.4;color:#d9cfc2}
 .post p b{color:#f2e9dc}
-.fl{position:absolute;z-index:4;backdrop-filter:blur(8px);border:1px solid #ffffff14;width:clamp(110px,13vw,170px);border-radius:10px;overflow:hidden;background:#151110;box-shadow:0 24px 50px #000a;will-change:transform;transition:rotate .5s}
-.fl:hover{rotate:0deg!important}
+.fl{position:absolute;z-index:4;width:clamp(110px,13vw,170px);will-change:transform}
+.fl .fi{position:relative;backdrop-filter:blur(8px);border:1px solid #ffffff14;border-radius:10px;overflow:hidden;background:#151110;box-shadow:0 24px 50px #000a;transition:rotate .5s}
+.fl:hover .fi{rotate:0deg!important}
 .fl img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
 .fl span{display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:12px;color:#f2e9dc;background:#151110cc}
 .fl .pl{position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-38px 0 0 -22px;border-radius:50%;background:#0d0b0a99;backdrop-filter:blur(6px);display:grid;place-items:center}
@@ -605,7 +608,7 @@ feed.innerHTML=profile+posts.map(p=>`<div class="post"><div class="pic"><img src
 const stage=document.getElementById('stage');
 const PLAY='<svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>';
 const lbl={reel:'Reel',story:'Story',live:'Live'};
-stage.insertAdjacentHTML('beforeend',floats.map(f=>`<div class="fl" data-sp="${f.sp}" style="left:${f.x};top:${f.y};rotate:${f.r}deg"><img src="${pic(f.img)}" alt="" loading="lazy">${f.k==='reel'?`<div class="pl">${PLAY}</div>`:''}${f.k==='live'?'<div class="lv">LIVE</div>':''}${f.k==='story'?'<div class="st"></div>':''}<span><b>${lbl[f.k]}</b> · ${f.c}</span></div>`).join(''));
+stage.insertAdjacentHTML('beforeend',floats.map(f=>`<div class="fl" data-sp="${f.sp}" style="left:${f.x};top:${f.y}"><div class="fi" style="rotate:${f.r}deg"><img src="${pic(f.img)}" alt="" loading="lazy">${f.k==='reel'?`<div class="pl">${PLAY}</div>`:''}${f.k==='live'?'<div class="lv">LIVE</div>':''}${f.k==='story'?'<div class="st"></div>':''}<span><b>${lbl[f.k]}</b> · ${f.c}</span></div></div>`).join(''));
 feed.addEventListener('click',e=>{const pic=e.target.closest('.pic');if(!pic)return;const post=pic.parentNode,h=pic.querySelector('.hrt'),lk=post.querySelector('.lk');lk.classList.add('on');
   if(window.gsap)gsap.timeline().set(h,{opacity:1,scale:0}).to(h,{scale:1.15,duration:.35,ease:'back.out(3)'}).to(h,{scale:1,duration:.15}).to(h,{opacity:0,scale:.6,duration:.3,delay:.35});});
 
@@ -707,7 +710,7 @@ if(!window.gsap||!window.ScrollTrigger||reduce){
       .to('#cta',{opacity:0,ease:'none'},0)
       .fromTo('.scr,.vert',{opacity:1,y:0},{opacity:0,ease:'none',immediateRender:false},0)
       .fromTo('#tagline',{opacity:1,y:0,filter:'blur(0px)'},{opacity:0,y:-40,filter:'blur(8px)',ease:'power1.in',duration:1.05,immediateRender:false},0)
-      .to('#portrait',{scale:1.22,yPercent:-6,ease:'none'},0)
+      .to('#portrait',{scale:1.1,yPercent:5,ease:'none'},0)   /* gentle push-in that drifts down, so her face never slides off the top */
       .fromTo('#rings',{scale:1,opacity:1},{scale:1.7,opacity:0,ease:'none',immediateRender:false},0)
       ;
 
