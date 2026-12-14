@@ -16,7 +16,7 @@ h1,h2,h3{margin:0;font-family:var(--disp);font-weight:900;line-height:.9;text-tr
 a{color:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
 em{font-family:var(--ser);font-style:italic;font-weight:400;text-transform:none}
-/* Photos live in images/. To use your own, keep the same file names, or change the names in the photos/posts/floats lists in the script at the bottom. */
+/* Photos: every image on the page is set in the PHOTOS — EDIT EVERYTHING HERE block in the script near the bottom. See README.md. */
 .ph{display:block;width:100%;height:100%;object-fit:cover;position:relative;overflow:hidden;background:radial-gradient(120% 90% at var(--x,30%) var(--y,20%),var(--c1,#ff4b2b) 0,var(--c2,#4a1a12) 38%,#120d0b 78%)}
 div.ph::after{content:attr(data-label);position:absolute;left:14px;bottom:12px;font:500 13px 'Inter Tight',sans-serif;color:#f2e9dc;opacity:.75}
 .grain{position:fixed;inset:-50%;pointer-events:none;z-index:90;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:g 1s steps(4) infinite}
@@ -127,7 +127,7 @@ nav a:hover{color:var(--acc)}
 }
 </style>
 <header class="hero" id="top">
-  <div class="portrait" id="portrait"><img src="images/hero-red-spotlight.jpg" alt="Pritika on stage under a red spotlight"></div>
+  <div class="portrait" id="portrait"><img id="heroImg" alt=""></div>
   <div class="rings" id="rings" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
   <div class="notes" id="notes" aria-hidden="true"></div>
 
@@ -334,10 +334,10 @@ html.ab-open,html.ab-open body{overflow:hidden}
     <div class="stage" id="stage">
       <div class="ring" aria-hidden="true"></div>
       <div class="hearts" id="hearts" aria-hidden="true"></div>
-      <div class="toast a" id="toastA"><img src="images/gallery-01-live-crowd.jpg" alt=""><div><b>pritikashalya</b> started a live video<small>Join now · Live from the stage</small></div></div>
-      <div class="toast b" id="toastB"><img src="images/cover-02-salt-and-rain.jpg" alt=""><div>New reel: <b>Salt &amp; Rain</b><small>pritikashalya · just now</small></div></div>
+      <div class="toast a" id="toastA"><img id="toastLiveImg" alt=""><div><b>pritikashalya</b> started a live video<small>Join now · Live from the stage</small></div></div>
+      <div class="toast b" id="toastB"><img id="toastReelImg" alt=""><div>New reel: <b>Salt &amp; Rain</b><small>pritikashalya · just now</small></div></div>
       <div class="phone"><div class="isl"></div><div class="scr">
-        <div class="top"><span class="av"><img src="images/hero-red-spotlight.jpg" alt=""></span>pritikashalya</div>
+        <div class="top"><span class="av"><img id="phoneAvatar" alt=""></span>pritikashalya</div>
         <div class="feed" id="feed"></div>
       </div></div>
     </div>
@@ -381,37 +381,126 @@ html.ab-open,html.ab-open body{overflow:hidden}
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
 <script>
 {
+/* ============================================================================
+   PHOTOS — EDIT EVERYTHING HERE
+   ----------------------------------------------------------------------------
+   • Put your photos in the images/ folder, then type the file name below.
+     Example:  'my-show.jpg'   (the images/ part is added for you)
+   • A full web link also works:  'https://example.com/photo.jpg'
+   • Keep the quotes and the comma at the end of each line.
+   • Lists can be any length: add or remove lines freely.
+   See README.md for sizes and step-by-step help.
+   ============================================================================ */
+const IMAGE_FOLDER = 'images/';
+
+/* --- 1. Top of the page ------------------------------------------------- */
+const HERO_PHOTO     = 'hero-pink-spotlight.jpg';   // big round photo behind the name (portrait, about 3:4)
+const HERO_PHOTO_ALT = 'Pritika on stage under a pink spotlight';   // short description for screen readers
+const PROFILE_PHOTO  = 'hero-pink-spotlight.jpg';   // small round photo in the Instagram phone (square works best)
+
+/* --- 2. "Selected moments" albums ---------------------------------------
+   One block per album card. First photo = the cover.
+   All photos slide inside the card and open in the album viewer on click.
+   Best size: portrait 4:5, e.g. 1200 x 1500.                              */
+const ALBUMS = [
+  { title: 'Live at Blue Frog', year: '2026', photos: [
+      'gallery-01-live-crowd.jpg',
+      'hero-pink-spotlight.jpg',
+      'cover-01-midnight-raag.jpg',
+      'gallery-06-first-single.jpg',
+  ]},
+  { title: 'Studio sessions', year: '2026', photos: [
+      'gallery-02-studio-mic.jpg',
+      'cover-03-slow-burn.jpg',
+      'gallery-05-unplugged.jpg',
+      'cover-04-paper-moon.jpg',
+  ]},
+  { title: 'Monsoon tour', year: '2025', photos: [
+      'gallery-03-monsoon-tour.jpg',
+      'cover-02-salt-and-rain.jpg',
+      'gallery-01-live-crowd.jpg',
+      'gallery-04-backstage-mirror.jpg',
+  ]},
+  { title: 'Backstage', year: '2025', photos: [
+      'gallery-04-backstage-mirror.jpg',
+      'gallery-06-first-single.jpg',
+      'hero-pink-spotlight.jpg',
+      'gallery-02-studio-mic.jpg',
+  ]},
+  { title: 'Unplugged', year: '2024', photos: [
+      'gallery-05-unplugged.jpg',
+      'cover-04-paper-moon.jpg',
+      'gallery-02-studio-mic.jpg',
+      'cover-01-midnight-raag.jpg',
+  ]},
+  { title: 'First single', year: '2024', photos: [
+      'gallery-06-first-single.jpg',
+      'cover-01-midnight-raag.jpg',
+      'cover-03-slow-burn.jpg',
+      'gallery-03-monsoon-tour.jpg',
+  ]},
+];
+
+/* --- 3. Instagram phone: posts in the scrolling feed (photo + caption) -- */
+const INSTA_POSTS = [
+  { photo: 'gallery-01-live-crowd.jpg',       caption: 'You sang every word back to me. Still shaking.' },
+  { photo: 'cover-01-midnight-raag.jpg',      caption: 'Midnight Raag — full version dropping soon 🌙' },
+  { photo: 'gallery-02-studio-mic.jpg',       caption: 'Take 14. This one felt right.' },
+  { photo: 'gallery-03-monsoon-tour.jpg',     caption: 'Rain on the roof, mic in hand. Monsoon tour, night 3.' },
+  { photo: 'cover-02-salt-and-rain.jpg',      caption: 'Salt & Rain, live acoustic. Swipe for the riyaz.' },
+  { photo: 'gallery-04-backstage-mirror.jpg', caption: 'Five minutes to curtain.' },
+  { photo: 'gallery-05-unplugged.jpg',        caption: 'Unplugged. Just a voice and a quiet room.' },
+  { photo: 'cover-03-slow-burn.jpg',          caption: 'Slow Burn — which line hit you?' },
+  { photo: 'gallery-06-first-single.jpg',     caption: 'Where it all started.' },
+  { photo: 'cover-04-paper-moon.jpg',         caption: 'Paper Moon, soundcheck edition.' },
+];
+
+/* --- 4. Instagram phone: 3-column photo grid under the profile ---------- */
+const INSTA_GRID = [
+  'gallery-01-live-crowd.jpg',  'cover-01-midnight-raag.jpg',     'gallery-03-monsoon-tour.jpg',
+  'cover-02-salt-and-rain.jpg', 'gallery-02-studio-mic.jpg',      'gallery-04-backstage-mirror.jpg',
+  'cover-03-slow-burn.jpg',     'gallery-06-first-single.jpg',    'cover-04-paper-moon.jpg',
+];
+
+/* --- 5. Instagram phone: round story highlights ------------------------- */
+const INSTA_HIGHLIGHTS = [
+  { label: 'Live',   photo: 'gallery-01-live-crowd.jpg' },
+  { label: 'Studio', photo: 'gallery-02-studio-mic.jpg' },
+  { label: 'Tour',   photo: 'gallery-03-monsoon-tour.jpg' },
+  { label: 'BTS',    photo: 'gallery-04-backstage-mirror.jpg' },
+  { label: 'Riyaz',  photo: 'gallery-05-unplugged.jpg' },
+];
+
+/* --- 6. Floating cards around the phone ---------------------------------
+   type: 'reel' (play button), 'story' (progress bar) or 'live' (LIVE badge).
+   Only change photo / label / type; the other numbers place the card.     */
+const FLOATING_CARDS = [
+  { photo: 'cover-02-salt-and-rain.jpg',      label: 'Salt & Rain',             type: 'reel',  x: '2%',  y: '6%',  tilt: -9, speed: 1.4 },
+  { photo: 'gallery-04-backstage-mirror.jpg', label: 'Five minutes to curtain', type: 'story', x: '72%', y: '2%',  tilt: 8,  speed: .8 },
+  { photo: 'cover-04-paper-moon.jpg',         label: 'Paper Moon',              type: 'reel',  x: '76%', y: '62%', tilt: -6, speed: 1.7 },
+  { photo: 'gallery-03-monsoon-tour.jpg',     label: 'Monsoon tour',            type: 'live',  x: '-4%', y: '64%', tilt: 7,  speed: 1.1 },
+];
+
+/* --- 7. Pop-up notifications beside the phone (small round icons) ------- */
+const NOTIFICATION_PHOTO_LIVE = 'gallery-01-live-crowd.jpg';    // "started a live video"
+const NOTIFICATION_PHOTO_REEL = 'cover-02-salt-and-rain.jpg';   // "New reel"
+
+/* ============================================================================
+   END OF PHOTO SETTINGS — you shouldn't need to edit anything below this line.
+   ============================================================================ */
+
 const NAME='SOMI';
-/* Each album: the first photo is the cover; the rest slide by inside the card and fill the album viewer.
-   Swap in your own file names from images/ — any number of photos per album works. */
-const photos=[
-  {t:'Live at Blue Frog',y:'2026',imgs:['gallery-01-live-crowd.jpg','hero-pink-spotlight.jpg','cover-01-midnight-raag.jpg','gallery-06-first-single.jpg']},
-  {t:'Studio sessions',y:'2026',imgs:['gallery-02-studio-mic.jpg','cover-03-slow-burn.jpg','gallery-05-unplugged.jpg','cover-04-paper-moon.jpg']},
-  {t:'Monsoon tour',y:'2025',imgs:['gallery-03-monsoon-tour.jpg','cover-02-salt-and-rain.jpg','gallery-01-live-crowd.jpg','gallery-04-backstage-mirror.jpg']},
-  {t:'Backstage',y:'2025',imgs:['gallery-04-backstage-mirror.jpg','gallery-06-first-single.jpg','hero-pink-spotlight.jpg','gallery-02-studio-mic.jpg']},
-  {t:'Unplugged',y:'2024',imgs:['gallery-05-unplugged.jpg','cover-04-paper-moon.jpg','gallery-02-studio-mic.jpg','cover-01-midnight-raag.jpg']},
-  {t:'First single',y:'2024',imgs:['gallery-06-first-single.jpg','cover-01-midnight-raag.jpg','cover-03-slow-burn.jpg','gallery-03-monsoon-tour.jpg']}
-];
-const posts=[
-  {img:'gallery-01-live-crowd.jpg',c:'You sang every word back to me. Still shaking.'},
-  {img:'cover-01-midnight-raag.jpg',c:'Midnight Raag — full version dropping soon 🌙'},
-  {img:'gallery-02-studio-mic.jpg',c:'Take 14. This one felt right.'},
-  {img:'gallery-03-monsoon-tour.jpg',c:'Rain on the roof, mic in hand. Monsoon tour, night 3.'},
-  {img:'cover-02-salt-and-rain.jpg',c:'Salt & Rain, live acoustic. Swipe for the riyaz.'},
-  {img:'gallery-04-backstage-mirror.jpg',c:'Five minutes to curtain.'},
-  {img:'gallery-05-unplugged.jpg',c:'Unplugged. Just a voice and a quiet room.'},
-  {img:'cover-03-slow-burn.jpg',c:'Slow Burn — which line hit you?'},
-  {img:'gallery-06-first-single.jpg',c:'Where it all started.'},
-  {img:'cover-04-paper-moon.jpg',c:'Paper Moon, soundcheck edition.'}
-];
-const floats=[
-  {img:'cover-02-salt-and-rain.jpg',c:'Salt & Rain',k:'reel',x:'2%',y:'6%',r:-9,sp:1.4},
-  {img:'gallery-04-backstage-mirror.jpg',c:'Five minutes to curtain',k:'story',x:'72%',y:'2%',r:8,sp:.8},
-  {img:'cover-04-paper-moon.jpg',c:'Paper Moon',k:'reel',x:'76%',y:'62%',r:-6,sp:1.7},
-  {img:'gallery-03-monsoon-tour.jpg',c:'Monsoon tour',k:'live',x:'-4%',y:'64%',r:7,sp:1.1}
-];
-const highlights=[['Live','gallery-01-live-crowd.jpg'],['Studio','gallery-02-studio-mic.jpg'],['Tour','gallery-03-monsoon-tour.jpg'],['BTS','gallery-04-backstage-mirror.jpg'],['Riyaz','gallery-05-unplugged.jpg']];
-const grid=['gallery-01-live-crowd.jpg','cover-01-midnight-raag.jpg','gallery-03-monsoon-tour.jpg','cover-02-salt-and-rain.jpg','gallery-02-studio-mic.jpg','gallery-04-backstage-mirror.jpg','cover-03-slow-burn.jpg','gallery-06-first-single.jpg','cover-04-paper-moon.jpg'];
+/* file name → usable address (adds the folder unless it's already a full link or path) */
+const pic=f=>/^(https?:|data:|\/|\.\/|\.\.\/)/.test(f)?f:IMAGE_FOLDER+f;
+const setImg=(id,f,alt)=>{const el=document.getElementById(id);if(!el)return;el.src=pic(f);if(alt!=null)el.alt=alt};
+setImg('heroImg',HERO_PHOTO,HERO_PHOTO_ALT);setImg('phoneAvatar',PROFILE_PHOTO);
+setImg('toastLiveImg',NOTIFICATION_PHOTO_LIVE);setImg('toastReelImg',NOTIFICATION_PHOTO_REEL);
+/* map the friendly settings onto what the rest of the script uses */
+const photos=ALBUMS.map(a=>({t:a.title,y:a.year,imgs:a.photos.filter(Boolean)})).filter(a=>a.imgs.length);
+const posts=INSTA_POSTS.map(p=>({img:p.photo,c:p.caption}));
+const floats=FLOATING_CARDS.map(f=>({img:f.photo,c:f.label,k:f.type,x:f.x,y:f.y,r:f.tilt,sp:f.speed}));
+const highlights=INSTA_HIGHLIGHTS.map(h=>[h.label,h.photo]);
+const grid=INSTA_GRID;
 
 const h1=document.getElementById('name');
 h1.innerHTML=[...NAME].map(c=>`<span aria-hidden="true">${c===' '?'&nbsp;':c}</span>`).join('');
@@ -421,7 +510,7 @@ const chunk='<span>Singer</span><i>✦</i><span>Songwriter</span><i>✦</i><span
 m.innerHTML=chunk.repeat(6);
 
 const ALB='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>';
-document.getElementById('track').innerHTML=photos.map((p,i)=>`<figure class="card" data-i="${i}" tabindex="0" role="button" aria-label="Open album: ${p.t}, ${p.imgs.length} photos"><div class="lift"><div class="img"><div class="par"><div class="strip">${[...p.imgs,p.imgs[0]].map((f,j)=>`<img class="ph" src="images/${f}" alt="${j?'':p.t}" loading="lazy" draggable="false">`).join('')}</div></div><span class="chip">${ALB}${p.imgs.length} photos</span><span class="open">View album</span><div class="dots">${p.imgs.map((_,j)=>`<i class="${j?'':'on'}"></i>`).join('')}</div></div><p><b>${p.t}</b><span>${p.y}</span></p></div></figure>`).join('');
+document.getElementById('track').innerHTML=photos.map((p,i)=>`<figure class="card" data-i="${i}" tabindex="0" role="button" aria-label="Open album: ${p.t}, ${p.imgs.length} photos"><div class="lift"><div class="img"><div class="par"><div class="strip">${[...p.imgs,p.imgs[0]].map((f,j)=>`<img class="ph" src="${pic(f)}" alt="${j?'':p.t}" loading="lazy" draggable="false">`).join('')}</div></div><span class="chip">${ALB}${p.imgs.length} photos</span><span class="open">View album</span><div class="dots">${p.imgs.map((_,j)=>`<i class="${j?'':'on'}"></i>`).join('')}</div></div><p><b>${p.t}</b><span>${p.y}</span></p></div></figure>`).join('');
 /* real viewport width without the scrollbar, so "3 and a half" is exact */
 const setVW=()=>document.documentElement.style.setProperty('--vw',document.documentElement.clientWidth+'px');setVW();addEventListener('resize',setVW);
 
@@ -453,8 +542,8 @@ const abGo=k=>{abIdx=(k+abList.length)%abList.length;
 const openAlbum=card=>{
   const p=photos[+card.dataset.i];abList=p.imgs;abFrom=card;abOpen=true;
   document.getElementById('abTitle').textContent=p.t;document.getElementById('abYear').textContent=p.y;
-  abView.innerHTML=abList.map((f,j)=>`<img src="images/${f}" alt="${p.t}, photo ${j+1}" draggable="false">`).join('');
-  abThumbs.innerHTML=abList.map((f,j)=>`<img src="images/${f}" alt="Show photo ${j+1}" data-j="${j}" draggable="false">`).join('');
+  abView.innerHTML=abList.map((f,j)=>`<img src="${pic(f)}" alt="${p.t}, photo ${j+1}" draggable="false">`).join('');
+  abThumbs.innerHTML=abList.map((f,j)=>`<img src="${pic(f)}" alt="Show photo ${j+1}" data-j="${j}" draggable="false">`).join('');
   abGo(card._k%abList.length);
   document.documentElement.classList.add('ab-open');lenis&&lenis.stop();
   ab.classList.add('on');ab.setAttribute('aria-hidden','false');document.getElementById('abClose').focus({preventScroll:true});
@@ -479,16 +568,16 @@ const HEART=`<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 
 const ICONS=`<svg class="lk" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.5 1.1 5.3 3 1.8-1.9 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><svg viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg><svg viewBox="0 0 24 24"><path d="M22 3 11 14M22 3l-7 18-4-7-7-4z"/></svg>`;
 const feed=document.getElementById('feed');
 const REEL='<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>';
-const profile=`<div class="prof"><div class="row"><span class="bigav"><img src="images/hero-red-spotlight.jpg" alt=""></span><div><div class="nm">Pritika Shalya</div><div class="tag">Singer · songwriter</div></div></div>
+const profile=`<div class="prof"><div class="row"><span class="bigav"><img src="${pic(PROFILE_PHOTO)}" alt=""></span><div><div class="nm">Pritika Shalya</div><div class="tag">Singer · songwriter</div></div></div>
 <p class="bio">Songs for the hour after midnight 🌙<br>Hindustani roots, soul records.<br>New music soon ↓</p><div class="btns"><span>Follow</span><span>Message</span></div></div>
-<div class="hl">${highlights.map(h=>`<div><i><img src="images/${h[1]}" alt=""></i>${h[0]}</div>`).join('')}</div>
+<div class="hl">${highlights.map(h=>`<div><i><img src="${pic(h[1])}" alt=""></i>${h[0]}</div>`).join('')}</div>
 <div class="tabs"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M10 9l5 3-5 3z"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div><b style="display:block;height:1.5px;width:33.3%;background:#f2e9dc"></b>
-<div class="pgrid">${grid.map((g,i)=>`<a>${'<img src="images/'+g+'" alt="" loading="lazy">'}${i%3===1?REEL:''}</a>`).join('')}</div>`;
-feed.innerHTML=profile+posts.map(p=>`<div class="post"><div class="pic"><img src="images/${p.img}" alt="" loading="lazy">${HEART.replace('<svg','<svg class="hrt"')}</div><div class="act">${ICONS}</div><p><b>pritikashalya</b> ${p.c}</p></div>`).join('');
+<div class="pgrid">${grid.map((g,i)=>`<a>${'<img src="'+pic(g)+'" alt="" loading="lazy">'}${i%3===1?REEL:''}</a>`).join('')}</div>`;
+feed.innerHTML=profile+posts.map(p=>`<div class="post"><div class="pic"><img src="${pic(p.img)}" alt="" loading="lazy">${HEART.replace('<svg','<svg class="hrt"')}</div><div class="act">${ICONS}</div><p><b>pritikashalya</b> ${p.c}</p></div>`).join('');
 const stage=document.getElementById('stage');
 const PLAY='<svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>';
 const lbl={reel:'Reel',story:'Story',live:'Live'};
-stage.insertAdjacentHTML('beforeend',floats.map(f=>`<div class="fl" data-sp="${f.sp}" style="left:${f.x};top:${f.y};rotate:${f.r}deg"><img src="images/${f.img}" alt="" loading="lazy">${f.k==='reel'?`<div class="pl">${PLAY}</div>`:''}${f.k==='live'?'<div class="lv">LIVE</div>':''}${f.k==='story'?'<div class="st"></div>':''}<span><b>${lbl[f.k]}</b> · ${f.c}</span></div>`).join(''));
+stage.insertAdjacentHTML('beforeend',floats.map(f=>`<div class="fl" data-sp="${f.sp}" style="left:${f.x};top:${f.y};rotate:${f.r}deg"><img src="${pic(f.img)}" alt="" loading="lazy">${f.k==='reel'?`<div class="pl">${PLAY}</div>`:''}${f.k==='live'?'<div class="lv">LIVE</div>':''}${f.k==='story'?'<div class="st"></div>':''}<span><b>${lbl[f.k]}</b> · ${f.c}</span></div>`).join(''));
 feed.addEventListener('click',e=>{const pic=e.target.closest('.pic');if(!pic)return;const post=pic.parentNode,h=pic.querySelector('.hrt'),lk=post.querySelector('.lk');lk.classList.add('on');
   if(window.gsap)gsap.timeline().set(h,{opacity:1,scale:0}).to(h,{scale:1.15,duration:.35,ease:'back.out(3)'}).to(h,{scale:1,duration:.15}).to(h,{opacity:0,scale:.6,duration:.3,delay:.35});});
 
