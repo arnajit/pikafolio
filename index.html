@@ -40,16 +40,23 @@ div.ph::after{content:attr(data-label);position:absolute;left:14px;bottom:12px;f
 #loader .ln b{width:160px;height:2px;background:#f2e9dc22;overflow:hidden}
 #loader .ln b i{display:block;height:100%;background:var(--acc);transform:scaleX(0);transform-origin:left}
 #loader .sub{font:italic 20px var(--ser);color:var(--dim);min-height:1.3em}
+/* slow-connection helper: appears only if the photos are still downloading after a few seconds */
+#loader .slow{display:grid;justify-items:center;gap:10px;margin-top:6px;font-size:13px;color:var(--dim)}
+#loader .slow[hidden]{display:none}
+#loader .slow button{appearance:none;border:1px solid #f2e9dc33;background:#f2e9dc0d;color:var(--ink);border-radius:999px;min-height:40px;padding:0 18px;font:500 13px 'Inter Tight',sans-serif;cursor:pointer;transition:background .3s,border-color .3s,color .3s}
+#loader .slow button:hover{background:var(--acc);border-color:var(--acc);color:#140f0c}
+#loader .slow button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 @keyframes spin{to{transform:rotate(1turn)}}
 html.loading,html.loading body{overflow:hidden}
 </style>
-<div id="loader" aria-hidden="true">
-  <div class="lr"><i></i><i></i><i></i></div>
+<div id="loader">
+  <div class="lr" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="in">
-    <svg class="lg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="8"/><circle cx="24" cy="24" r="1.5" fill="currentColor"/></svg>
+    <svg class="lg" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="8"/><circle cx="24" cy="24" r="1.5" fill="currentColor"/></svg>
     <div class="ttl">do.re.mi.somi</div>
     <div class="ln"><b><i id="lbar"></i></b><span id="cnt">00</span></div>
     <div class="sub"><span id="stat">Warming up the mic…</span></div>
+    <div class="slow" id="slow" hidden><span id="slowTxt">Slow connection, photos still loading</span><button type="button" id="skip">Open the site now</button></div>
   </div>
 </div>
 <script>document.documentElement.classList.add('loading')</script>
@@ -531,6 +538,16 @@ const FLOATING_CARDS = [
 const NOTIFICATION_PHOTO_LIVE = 'gallery-01-live-crowd.jpg';    // "started a live video"
 const NOTIFICATION_PHOTO_REEL = 'cover-02-salt-and-rain.jpg';   // "New reel"
 
+/* --- 8. Loading screen ----------------------------------------------------
+   The loading screen now downloads EVERY photo above before the site opens,
+   so nothing loads half-way while scrolling.
+   LOADER_MAX_WAIT:  the longest (in seconds) it will wait on a very slow
+                     connection before opening the site anyway.
+   LOADER_SKIP_AFTER: after this many seconds, an "Open the site now" button
+                     appears so impatient visitors can go in early.         */
+const LOADER_MAX_WAIT   = 60;
+const LOADER_SKIP_AFTER = 8;
+
 /* ============================================================================
    END OF PHOTO SETTINGS — you shouldn't need to edit anything below this line.
    ============================================================================ */
@@ -548,6 +565,30 @@ const floats=FLOATING_CARDS.map(f=>({img:f.photo,c:f.label,k:f.type,x:f.x,y:f.y,
 const highlights=INSTA_HIGHLIGHTS.map(h=>[h.label,h.photo]);
 const grid=INSTA_GRID;
 
+/* ---- PRELOAD: download + decode every photo on the page while the loading screen is up ----
+   Each unique photo is fetched once (hero first, then in page order). The browser keeps them in
+   its cache, so when the albums, phone feed and cards ask for the same file later it appears
+   instantly and fully, with no half-drawn image. */
+const ALL_PHOTOS=[...new Set([
+  HERO_PHOTO,PROFILE_PHOTO,
+  ...photos.flatMap(a=>a.imgs),
+  ...INSTA_GRID,...INSTA_POSTS.map(p=>p.photo),...INSTA_HIGHLIGHTS.map(h=>h.photo),
+  ...FLOATING_CARDS.map(f=>f.photo),NOTIFICATION_PHOTO_LIVE,NOTIFICATION_PHOTO_REEL,
+].filter(Boolean).map(pic))];
+const preloaded=[];   /* keeps the Image objects alive so the decoded photos stay in memory */
+let got=0;
+const preloadDone=new Promise(res=>{
+  if(!ALL_PHOTOS.length)return res();
+  const done=()=>{got++;if(got>=ALL_PHOTOS.length)res()};
+  ALL_PHOTOS.forEach(src=>{
+    const im=new Image();im.decoding='async';preloaded.push(im);
+    const ready=im.decode?null:new Promise((ok,bad)=>{im.onload=ok;im.onerror=bad});
+    im.src=src;
+    /* decode() waits until the photo is fully downloaded AND ready to paint; a missing file still counts as done */
+    (ready||im.decode()).then(done,done);
+  });
+});
+
 const h1=document.getElementById('name');
 h1.innerHTML=[...NAME].map(c=>`<span aria-hidden="true">${c===' '?'&nbsp;':c}</span>`).join('');
 
@@ -556,7 +597,7 @@ const chunk='<span>Singer</span><i>✦</i><span>Songwriter</span><i>✦</i><span
 m.innerHTML=chunk.repeat(6);
 
 const ALB='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>';
-document.getElementById('track').innerHTML=photos.map((p,i)=>`<figure class="card" data-i="${i}" tabindex="0" role="button" aria-label="Open album: ${p.t}, ${p.imgs.length} photos"><div class="lift"><div class="img"><div class="par"><div class="strip">${[...p.imgs,p.imgs[0]].map((f,j)=>{const q=j%p.imgs.length;return `<div class="sl" data-fit="${p.fit[q]}"><img class="bk" src="${pic(f)}" alt="" loading="lazy" draggable="false"><img class="ph" src="${pic(f)}"${p.pos[q]?` style="object-position:${p.pos[q]}"`:''} alt="${j?'':p.t}" loading="lazy" draggable="false"></div>`}).join('')}</div></div><span class="chip">${ALB}${p.imgs.length} photos</span><span class="open">View album</span><div class="dots">${p.imgs.map((_,j)=>`<i class="${j?'':'on'}"></i>`).join('')}</div></div><p><b>${p.t}</b><span>${p.y}</span></p></div></figure>`).join('');
+document.getElementById('track').innerHTML=photos.map((p,i)=>`<figure class="card" data-i="${i}" tabindex="0" role="button" aria-label="Open album: ${p.t}, ${p.imgs.length} photos"><div class="lift"><div class="img"><div class="par"><div class="strip">${[...p.imgs,p.imgs[0]].map((f,j)=>{const q=j%p.imgs.length;return `<div class="sl" data-fit="${p.fit[q]}"><img class="bk" src="${pic(f)}" alt="" draggable="false"><img class="ph" src="${pic(f)}"${p.pos[q]?` style="object-position:${p.pos[q]}"`:''} alt="${j?'':p.t}" draggable="false"></div>`}).join('')}</div></div><span class="chip">${ALB}${p.imgs.length} photos</span><span class="open">View album</span><div class="dots">${p.imgs.map((_,j)=>`<i class="${j?'':'on'}"></i>`).join('')}</div></div><p><b>${p.t}</b><span>${p.y}</span></p></div></figure>`).join('');
 /* real viewport width without the scrollbar, so "3 and a half" is exact */
 const setVW=()=>document.documentElement.style.setProperty('--vw',document.documentElement.clientWidth+'px');setVW();addEventListener('resize',setVW);
 
@@ -576,8 +617,6 @@ cardEls.forEach((card,i)=>{
 /* every photo fills the portrait frame (focus picks the crop); fit:'whole' shows one uncropped */
 document.querySelectorAll('.card .sl').forEach(sl=>{const im=sl.querySelector('.ph'),mode=sl.dataset.fit;
   sl.classList.toggle('fit',mode==='whole')});
-/* start fetching every album photo once the page itself has loaded */
-addEventListener('load',()=>setTimeout(()=>document.querySelectorAll('.card .sl img').forEach(im=>im.loading='eager'),600));
 
 /* ---- album viewer ---- */
 const ab=document.getElementById('album'),abView=document.getElementById('abView'),abThumbs=document.getElementById('abThumbs'),abCnt=document.getElementById('abCnt');
@@ -640,8 +679,8 @@ const buildFeed=d=>{
   const prof=`<div class="prof"><div class="row"><span class="bigav"><img src="${d.avatar}" alt=""></span><div><div class="nm">${esc(INSTA_NAME)}</div><div class="tag">${esc(INSTA_TAGLINE)}</div></div></div>${stats}
 <p class="bio">${d.bio}</p><div class="btns"><a href="${IG_URL}" target="_blank" rel="noopener">Follow</a><a href="https://ig.me/m/${encodeURIComponent(INSTAGRAM_HANDLE)}" target="_blank" rel="noopener">Message</a></div></div>
 ${highlights.length?`<div class="hl">${highlights.map(h=>`<div><i><img src="${pic(h[1])}" alt=""></i>${esc(h[0])}</div>`).join('')}</div>`:''}${TABS}
-<div class="pgrid">${d.grid.map(g=>`<a${g.link?` href="${g.link}" target="_blank" rel="noopener"`:''}><img src="${g.src}" alt="" loading="lazy">${g.reel?REEL:''}</a>`).join('')}</div>`;
-  feed.innerHTML=prof+d.posts.map(p=>`<div class="post"><div class="pic"><img src="${p.src}" alt="" loading="lazy">${HEART.replace('<svg','<svg class="hrt"')}</div><div class="act">${ICONS}</div><p><b>${esc(INSTAGRAM_HANDLE)}</b> ${p.cap}${p.link?` <a class="igv" href="${p.link}" target="_blank" rel="noopener">View on Instagram ↗</a>`:''}</p></div>`).join('');
+<div class="pgrid">${d.grid.map(g=>`<a${g.link?` href="${g.link}" target="_blank" rel="noopener"`:''}><img src="${g.src}" alt="">${g.reel?REEL:''}</a>`).join('')}</div>`;
+  feed.innerHTML=prof+d.posts.map(p=>`<div class="post"><div class="pic"><img src="${p.src}" alt="">${HEART.replace('<svg','<svg class="hrt"')}</div><div class="act">${ICONS}</div><p><b>${esc(INSTAGRAM_HANDLE)}</b> ${p.cap}${p.link?` <a class="igv" href="${p.link}" target="_blank" rel="noopener">View on Instagram ↗</a>`:''}</p></div>`).join('');
 };
 /* sample version (from the settings) */
 buildFeed({avatar:pic(PROFILE_PHOTO),bio:INSTA_BIO,stats:null,
@@ -668,7 +707,7 @@ if(BEHOLD_FEED_URL){
 const stage=document.getElementById('stage');
 const PLAY='<svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>';
 const lbl={reel:'Reel',story:'Story',live:'Live'};
-stage.insertAdjacentHTML('beforeend',floats.map(f=>`<div class="fl" data-sp="${f.sp}" style="left:${f.x};top:${f.y}"><div class="fi" style="rotate:${f.r}deg"><img src="${pic(f.img)}" alt="" loading="lazy">${f.k==='reel'?`<div class="pl">${PLAY}</div>`:''}${f.k==='live'?'<div class="lv">LIVE</div>':''}${f.k==='story'?'<div class="st"></div>':''}<span><b>${lbl[f.k]}</b> · ${f.c}</span></div></div>`).join(''));
+stage.insertAdjacentHTML('beforeend',floats.map(f=>`<div class="fl" data-sp="${f.sp}" style="left:${f.x};top:${f.y}"><div class="fi" style="rotate:${f.r}deg"><img src="${pic(f.img)}" alt="">${f.k==='reel'?`<div class="pl">${PLAY}</div>`:''}${f.k==='live'?'<div class="lv">LIVE</div>':''}${f.k==='story'?'<div class="st"></div>':''}<span><b>${lbl[f.k]}</b> · ${f.c}</span></div></div>`).join(''));
 feed.addEventListener('click',e=>{const pic=e.target.closest('.pic');if(!pic)return;const post=pic.parentNode,h=pic.querySelector('.hrt'),lk=post.querySelector('.lk');lk.classList.add('on');
   if(window.gsap)gsap.timeline().set(h,{opacity:1,scale:0}).to(h,{scale:1.15,duration:.35,ease:'back.out(3)'}).to(h,{scale:1,duration:.15}).to(h,{opacity:0,scale:.6,duration:.3,delay:.35});});
 
@@ -679,7 +718,7 @@ wrapWords(bio);
 const cur=document.getElementById('cur');
 let mx=innerWidth/2,my=innerHeight/2,cx=mx,cy=my;
 addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
-document.addEventListener('pointerover',e=>{const onCard=!!e.target.closest('.card');cur.classList.toggle('view',onCard);cur.classList.toggle('big',!onCard&&!!e.target.closest('a,li,.album button'))});
+document.addEventListener('pointerover',e=>{const onCard=!!e.target.closest('.card');cur.classList.toggle('view',onCard);cur.classList.toggle('big',!onCard&&!!e.target.closest('a,li,.album button,#loader button'))});
 const loop=()=>{cx+=(mx-cx)*.16;cy+=(my-cy)*.16;cur.style.transform=`translate3d(${cx}px,${cy}px,0)`;requestAnimationFrame(loop)};loop();
 
 /* hero letters: mask > letter */
@@ -688,10 +727,16 @@ h1.innerHTML=[...NAME].map(c=>`<span class="o" aria-hidden="true"><span>${c===' 
 document.querySelectorAll('.reel h2,.gram h2').forEach(h=>h.innerHTML=`<span class="m"><span>${h.innerHTML}</span></span>`);
 /* loader */
 const loader=document.getElementById('loader'),cntEl=document.getElementById('cnt'),lbar=document.getElementById('lbar');
-
-const imgs=[...document.images].filter(im=>im.loading!=='lazy');let got=0;
-imgs.forEach(im=>{if(im.complete)got++;else{im.addEventListener('load',()=>got++,{once:true});im.addEventListener('error',()=>got++,{once:true})}});
-const t0=performance.now();let shown=0,forced=false;setTimeout(()=>forced=true,7000);
+const totalPhotos=Math.max(1,ALL_PHOTOS.length);
+const t0=performance.now();let shown=0,forced=false;
+/* safety net: never keep the visitor waiting longer than LOADER_MAX_WAIT */
+setTimeout(()=>forced=true,LOADER_MAX_WAIT*1000);
+/* slow connection: after a few seconds show how many photos are left + a button to go in early */
+const slowEl=document.getElementById('slow'),slowTxt=document.getElementById('slowTxt'),skipBtn=document.getElementById('skip');
+let slowT=null;
+const slowCheck=()=>{if(got>=ALL_PHOTOS.length||!document.getElementById('loader'))return;
+  slowEl.hidden=false;slowTxt.textContent=`Slow connection, ${got} of ${ALL_PHOTOS.length} photos loaded`;slowT=setTimeout(slowCheck,500)};
+setTimeout(slowCheck,LOADER_SKIP_AFTER*1000);
 
 
 
@@ -705,11 +750,14 @@ const fl=document.getElementById('floaters');
 fl.innerHTML=Array.from({length:16},(_,i)=>NOTE[i%3].replace('<svg',`<svg class="${i%3===2?'c':''}" style="left:${(i*61)%96+2}%;width:${14+(i*5)%16}px;height:${14+(i*5)%16}px;--t:${14+(i%5)*3}s;--d:${-(i*2.3)}s;--sx:${i%2?40:-40}px;--o:${.35+(i%3)*.15}"`)).join('');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const showAll=()=>{bio.querySelectorAll('.w').forEach(w=>w.style.opacity=1);document.querySelectorAll('[data-n]').forEach(b=>b.textContent=b.dataset.n+'+')};
-const unlock=()=>{document.documentElement.classList.remove('loading');loader.remove()};
+const unlock=()=>{clearTimeout(slowT);document.documentElement.classList.remove('loading');loader.remove()};
 
 if(!window.gsap||!window.ScrollTrigger||reduce){
-  showAll();const fin=()=>{cntEl.textContent=100;setTimeout(unlock,250)};
-  if(document.readyState==='complete')fin();else addEventListener('load',fin);setTimeout(fin,4000);
+  showAll();let finished=false;
+  const fin=()=>{if(finished)return;finished=true;cntEl.textContent=100;setTimeout(unlock,250)};
+  /* simple progress while waiting for the photos */
+  const upd=setInterval(()=>{if(finished)return clearInterval(upd);const p=Math.floor(got/totalPhotos*100);cntEl.textContent=String(p).padStart(2,'0');lbar.style.transform=`scaleX(${p/100})`},200);
+  preloadDone.then(fin);setTimeout(fin,LOADER_MAX_WAIT*1000);skipBtn.addEventListener('click',fin);
 }else{
   gsap.registerPlugin(ScrollTrigger);
   ScrollTrigger.config({ignoreMobileResize:true});
@@ -724,8 +772,10 @@ if(!window.gsap||!window.ScrollTrigger||reduce){
   const stat=document.getElementById('stat');let step=0;
   const setStep=n=>{if(n===step)return;step=n;gsap.timeline().to(stat,{y:-8,opacity:0,duration:.2}).add(()=>stat.textContent=steps[n]).fromTo(stat,{y:8,opacity:0},{y:0,opacity:1,duration:.3})};
   gsap.from('#loader .lg,#loader .ttl,#loader .ln,#loader .sub',{y:16,opacity:0,stagger:.1,duration:.9,ease:'power3.out'});
+  skipBtn.addEventListener('click',()=>{forced=true;skipBtn.disabled=true});
   const tick=()=>{
-    const real=forced?100:(got/Math.max(1,imgs.length))*100;
+    /* the bar follows the real number of photos downloaded (or jumps to the end if skipped / timed out) */
+    const real=forced?100:(got/totalPhotos)*100;
     const time=Math.min(100,(performance.now()-t0)/2400*100);
     const target=Math.min(real,time);
     shown+=(target-shown)*.12; if(target>=100&&shown>99.5)shown=100;
@@ -740,7 +790,7 @@ if(!window.gsap||!window.ScrollTrigger||reduce){
   gsap.set('#rings,#notes',{opacity:0});
   function exit(){
     gsap.timeline({onComplete:()=>{unlock();lenis&&lenis.start();ScrollTrigger.refresh()}})
-      .to('#loader .lg,#loader .ttl,#loader .ln,#loader .sub',{y:-14,opacity:0,stagger:.05,duration:.45,ease:'power2.in'},0)
+      .to('#loader .lg,#loader .ttl,#loader .ln,#loader .sub,#loader .slow',{y:-14,opacity:0,stagger:.05,duration:.45,ease:'power2.in'},0)
       .to('#loader .lr',{scale:3,opacity:0,duration:1.1,ease:'expo.in'},0)
       .to('#loader',{opacity:0,duration:.7,ease:'power2.inOut'},.6)
       .add(intro,.75);
